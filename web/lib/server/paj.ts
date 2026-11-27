@@ -35,7 +35,7 @@ let bankCache: { at: number; banks: Bank[] } | null = null;
 export async function banks(): Promise<Bank[]> {
   if (bankCache && Date.now() - bankCache.at < 3_600_000) return bankCache.banks;
   const list = await call<Array<{ id: string; name: string; code: string }>>("/pub/bank");
-  const out = list.map((b) => ({ id: b.id, name: b.name, code: b.code })).sort((a, b) => a.name.localeCompare(b.name));
+  const out = list.filter((b) => b?.id && b?.name).map((b) => ({ id: b.id, name: b.name.trim(), code: b.code })).sort((a, b) => a.name.localeCompare(b.name));
   bankCache = { at: Date.now(), banks: out };
   return out;
 }
