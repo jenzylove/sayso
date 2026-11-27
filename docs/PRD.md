@@ -34,7 +34,7 @@ First ten seconds for a visitor: the home page plays a 10 second call ("20,000 p
    - It creates a payment intent account keyed to this call (amount, destination, naira cash and fee). If that account already exists, the whole transaction fails, so a call can never pay twice.
    - It checks the per call maximum and that payments are not paused, then signs a CPI into Squads `spending_limit_use` with its PDA, which moves exactly that USDC from mum's vault to the agent's payout address. Squads enforces the daily cap and the approved list.
    - The Squads memo and a `Paid` event carry the intent address and the naira amounts, so the agent screen can find the payment.
-5. **Agent screen:** finds the payment by its reference and shows "paid, confirmed, ₦20,000" with the Solana link. On mainnet the payout address is the agent's PAJ bank account address, so naira lands in his bank account.
+5. **Agent screen:** the agent's approved payout address is his own Sayso wallet, created in his browser when he registers. The screen sees the payment land in his wallet within seconds and shows "paid, confirmed, ₦20,000" with the Solana link; the money is his and final before he hands over cash. His page then cashes out to his bank with a PAJ order for the exact naira, signed by his own key (the server pays the network fee). On mainnet naira lands in his bank account.
 6. **New agent:** an agent not yet approved is a Squads proposal the son approves once from his phone. Until then the call says "I have sent this new agent to your son to check."
 7. **Ask anytime (Loop 2):** mum can call and ask "Did my son's money come?" or "How much do I have?". The son gets a call or SMS for anything unusual (new agent, cap reached, wrong PIN three times).
 

@@ -24,8 +24,8 @@ Deadline: Sunday Nov 29 2026, hour per the dashboard. Push after every green pha
 |---|---|
 | Squads v4 spending limit honours a destinations list and rejects others on devnet | done: docs/spikes/squads-spending-limit.md |
 | Squads `spending_limit_use` layout and CPI with a PDA member | done: layout read from a real devnet tx, CPI tested |
-| PAJ API key access for a CAC registered business, and real payout time to Moniepoint or OPay | needs a spike (owner applies; mainnet only, no sandbox) |
-| Paycrest KYB takes 1 to 3 business days | known; apply now, backup rail |
+| PAJ API key access, and real payout time to Moniepoint or OPay | key works; exact naira orders, name lookup and zero fee proven (docs/spikes/paj-offramp.md); deposit address is new per order, so approved destinations are agent wallets (decision Nov 27); payout time measured in phase 8 |
+| Paycrest | not used: same per order address model, and KYB takes 1 to 3 days |
 | ElevenLabs server tools latency inside a live call (tool must answer in a few seconds) | needs a spike (phase 5) |
 | Twilio number from Nigeria for inbound calls; cost | known: a US Twilio number works for the demo; web call widget is the judge path |
 | Voice clone consent | known: clone only the owner's or a consenting volunteer's voice; default designed voice otherwise |
@@ -38,3 +38,7 @@ Deadline: Sunday Nov 29 2026, hour per the dashboard. Push after every green pha
 - Sonnet agents: Supabase schema, TS library tests, web wiring, drill suite, docs.
 - Opus agent: web design and the demo page.
 - Every delegated result is read, tested and driven before it lands.
+
+## Decision log
+
+- Nov 27: PAJ creates a new deposit address per order. Approved destinations in the Squads spending limit are therefore each agent's own Sayso wallet (a key created in his browser on registration). Mum's payment lands in his wallet in seconds (final on chain, shown on his page); his page then cashes out to his bank through a PAJ order signed by his own key, with the server paying the fee. Sayso never holds money; a hacked server cannot move an agent's funds.
