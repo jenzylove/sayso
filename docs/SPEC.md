@@ -66,3 +66,45 @@ Tables (all with `id uuid primary key default gen_random_uuid()` and `created_at
 - No secrets in the repo. Read env vars only: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `ELEVENLABS_API_KEY`, `PAJ_API_KEY`, `SAYSO_SERVER_KEY` (base58 secret of the server key), `SOLANA_RPC`.
 - Plain English in all user facing text; no dashes or hyphenated words in copy.
 - Tests next to the code (`*.test.ts`, vitest). Every pure function has tests.
+
+## Live URLs
+
+- Production: https://sayso-ten.vercel.app (later `sayso.jdollar.site`). Deploy with `vercel deploy --prod` from `web/` (git deploys are off).
+
+## Agent wallet (decision Nov 27)
+
+- An agent registers on `/agent`: bank (PAJ bank list), account number; PAJ resolves the registered account name. The page creates a Solana keypair in the browser (`localStorage["sayso.agent.key"]`, exportable) and sends only the public key. The agent's `payout_address` = that public key. The son approves that address.
+- Payment lands in the agent wallet's USDC account. The agent page polls `/api/agent/[code]/feed` and shows each payment the moment it confirms.
+- Cash out (mainnet only): page asks `/api/agent/[code]/cashout/prepare` with the amount; server creates a PAJ offramp order for the exact naira to the agent's registered bank and returns a transaction (server is fee payer) moving that USDC from the agent's ATA to the PAJ deposit address. The page signs it with the agent key and posts it to `/api/agent/[code]/cashout/submit`; the server checks it is exactly that one transfer, co-signs as fee payer, sends. On devnet the page says plainly that no naira moves.
+
+## HTTP API (Next.js route handlers, JSON)
+
+All responses: `{ ok: true, ... }` or `{ ok: false, error: { code, message } }`. Money fields are strings of integers (bigint safe).
+
+Voice and calls
+- `POST /api/call/start` `{ familyId, channel: "web" }` -> `{ callId, conversationToken, agentId }` creates the `calls` row and an ElevenLabs conversation token with dynamic variables `call_id`, `mum_name`, `son_name`, `language`.
+- `POST /api/call/[callId]/pin` `{ pin }` -> `{ accepted: boolean, failures, locked }` (keypad on the web call page; the PIN never goes through the voice model).
+- `GET /api/call/[callId]` -> call state: `{ status, quote?, payout?: { status, txSig, explorerUrl } }` for the live call screen.
+
+ElevenLabs server tools (POST, header `x-sayso-tool-secret`, body includes `call_id`)
+- `/api/tools/lookup-agent` `{ call_id, agent_code }` -> `{ found, approved, account_name, bank_name, fee_naira, spoken }`
+- `/api/tools/quote` `{ call_id, agent_code, cash_naira }` -> `{ cash_naira, fee_naira, total_naira, usdc, rate, spoken }` and stores the quote on the call
+- `/api/tools/pay` `{ call_id }` -> pays the stored quote if the keypad PIN for this call was accepted; `{ paid, tx_sig, spoken }` or `{ paid:false, reason, spoken }`
+- `/api/tools/balance` `{ call_id }` -> `{ usdc, naira_estimate, spoken }`
+- `/api/tools/recent` `{ call_id }` -> `{ items:[...], spoken }`
+
+Family (son)
+- `POST /api/family` create a demo family on devnet (son = a server generated demo key on devnet only; mainnet families use the son's wallet). -> `{ familyId, multisig, vault }`
+- `GET /api/family/[id]` -> balances, agents (approved, pending), recent payouts, guard state.
+- `POST /api/family/[id]/agents` `{ agentCode }` -> approve agent (devnet demo: server signs as the demo son).
+- `POST /api/family/[id]/pause` `{ paused }`.
+
+Agent
+- `POST /api/agent/register` `{ bankId, accountNumber, payoutAddress, displayName }` -> `{ code, accountName }`
+- `GET /api/agent/[code]` public profile (display name, bank, masked account).
+- `GET /api/agent/[code]/feed` -> recent confirmed payments to this agent with explorer links.
+
+Proof
+- `POST /api/proof/hack` `{ familyId, attack: "attacker_address" | "over_cap" | "replay" | "unapproved_agent" }` -> sends the attack with the real server key, skipPreflight, returns `{ refused: true, error, txSig, explorerUrl }`.
+- `GET /api/proof/drills` -> drill results.
+- `GET /api/banks` -> PAJ bank list.
