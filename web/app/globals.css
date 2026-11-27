@@ -92,7 +92,7 @@
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --font-display: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
@@ -432,4 +432,41 @@ select.field option {
   color: var(--ink-soft);
 }
 
-.font-display { font-weight: 700; letter-spacing: -0.025em; }
+.font-display { font-weight: 700; letter-spacing: -0.02em; }
+
+body { font-size: 1.0625rem; }
+/* Warm family palette from the reference: peach, pink, lilac, sky. */
+.warm-text {
+  background: linear-gradient(95deg, #f26b3a 0%, #ec4899 45%, #8b5cf6 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wash-warm {
+  background:
+    radial-gradient(60% 80% at 0% 0%, rgba(255, 179, 138, 0.35), transparent 60%),
+    radial-gradient(50% 70% at 100% 20%, rgba(244, 114, 182, 0.22), transparent 60%),
+    radial-gradient(60% 70% at 60% 100%, rgba(167, 139, 250, 0.22), transparent 60%);
+}
+.wash-night {
+  background:
+    radial-gradient(60% 60% at 10% 10%, rgba(242, 107, 58, 0.35), transparent 60%),
+    radial-gradient(50% 60% at 90% 30%, rgba(236, 72, 153, 0.3), transparent 60%),
+    radial-gradient(60% 60% at 50% 110%, rgba(139, 92, 246, 0.45), transparent 60%),
+    #120d1c;
+  color: #fff;
+}
+.ring-warm {
+  background: linear-gradient(135deg, #ffb38a, #f472b6 50%, #a78bfa);
+}
+/* Entrances: content is always visible; motion plays once in view. */
+.is-in .up { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.is-in .up:nth-child(2) { animation-delay: 0.12s; }
+.is-in .up:nth-child(3) { animation-delay: 0.24s; }
+.is-in .up:nth-child(4) { animation-delay: 0.36s; }
+@keyframes line-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.timeline-line { transform-origin: top; }
+.is-in .timeline-line { animation: line-draw 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .is-in .up, .is-in .timeline-line { animation: none; }
+}
