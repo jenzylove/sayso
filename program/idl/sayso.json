@@ -1,0 +1,584 @@
+{
+  "address": "31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a",
+  "metadata": {
+    "name": "sayso",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Sayso: a phone server that can only pay what mum said, once, to agents her son approved"
+  },
+  "instructions": [
+    {
+      "name": "init_guard",
+      "docs": [
+        "The son links mum's smart account to a server key and a per call maximum."
+      ],
+      "discriminator": [
+        80,
+        108,
+        68,
+        230,
+        253,
+        134,
+        39,
+        155
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "docs": [
+            "The son. Must be a voting member of the smart account, so nobody can",
+            "attach their own server key to someone else's account first."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "multisig"
+        },
+        {
+          "name": "guard",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  117,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "multisig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "server",
+          "type": "pubkey"
+        },
+        {
+          "name": "max_per_call",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pay",
+      "docs": [
+        "The server pays one POS agent for one phone call."
+      ],
+      "discriminator": [
+        119,
+        18,
+        216,
+        65,
+        192,
+        117,
+        122,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "docs": [
+            "The phone server. Pays fees and rent for the intent."
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "guard"
+          ]
+        },
+        {
+          "name": "guard",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  117,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "guard.multisig",
+                "account": "Guard"
+              }
+            ]
+          }
+        },
+        {
+          "name": "intent",
+          "docs": [
+            "Created here. If this call already paid, it exists and the whole",
+            "transaction fails."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  116,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "guard.multisig",
+                "account": "Guard"
+              },
+              {
+                "kind": "arg",
+                "path": "args.call_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "member",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  109,
+                  98,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "guard.multisig",
+                "account": "Guard"
+              }
+            ]
+          }
+        },
+        {
+          "name": "multisig"
+        },
+        {
+          "name": "spending_limit",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "destination_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "squads_program",
+          "address": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "PayArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_guard",
+      "docs": [
+        "The son changes the server key, the per call maximum, or pauses payments."
+      ],
+      "discriminator": [
+        51,
+        38,
+        175,
+        180,
+        25,
+        249,
+        39,
+        24
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "guard"
+          ]
+        },
+        {
+          "name": "guard",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  117,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "guard.multisig",
+                "account": "Guard"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "server",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "max_per_call",
+          "type": {
+            "option": "u64"
+          }
+        },
+        {
+          "name": "paused",
+          "type": {
+            "option": "bool"
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Guard",
+      "discriminator": [
+        54,
+        187,
+        84,
+        137,
+        192,
+        15,
+        74,
+        248
+      ]
+    },
+    {
+      "name": "Intent",
+      "discriminator": [
+        247,
+        162,
+        35,
+        165,
+        254,
+        111,
+        129,
+        109
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Paid",
+      "discriminator": [
+        240,
+        193,
+        17,
+        238,
+        238,
+        210,
+        129,
+        235
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotSquadsMultisig",
+      "msg": "Account is not a Squads v4 smart account"
+    },
+    {
+      "code": 6001,
+      "name": "NotSmartAccountOwner",
+      "msg": "Signer is not a voting member of this smart account"
+    },
+    {
+      "code": 6002,
+      "name": "NotGuardOwner",
+      "msg": "Only the guard owner can change the guard"
+    },
+    {
+      "code": 6003,
+      "name": "NotGuardServer",
+      "msg": "Only the server key named in the guard can pay"
+    },
+    {
+      "code": 6004,
+      "name": "Paused",
+      "msg": "Payments are paused by the owner"
+    },
+    {
+      "code": 6005,
+      "name": "ZeroAmount",
+      "msg": "Amount must be above zero"
+    },
+    {
+      "code": 6006,
+      "name": "AboveMaxPerCall",
+      "msg": "Amount is above the per call maximum"
+    },
+    {
+      "code": 6007,
+      "name": "WrongSquadsProgram",
+      "msg": "Wrong Squads program"
+    }
+  ],
+  "types": [
+    {
+      "name": "Guard",
+      "docs": [
+        "One per smart account. Seeds: [\"guard\", multisig]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "multisig",
+            "docs": [
+              "Mum's Squads smart account."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "docs": [
+              "The son: a voting member of the smart account who created this guard."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "server",
+            "docs": [
+              "The only key allowed to call `pay`."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "max_per_call",
+            "docs": [
+              "Largest single payment, in token base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "payouts",
+            "docs": [
+              "Number of payments made through this guard."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "member_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Intent",
+      "docs": [
+        "One per phone call. Seeds: [\"intent\", multisig, call_id]. Its existence is",
+        "the proof that this call already paid."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "guard",
+            "type": "pubkey"
+          },
+          {
+            "name": "call_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "Token base units sent (USDC has 6 decimals)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "naira_cash",
+            "docs": [
+              "Cash mum asked for, in naira."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "naira_fee",
+            "docs": [
+              "Agent fee read out to mum, in naira."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          },
+          {
+            "name": "unix_time",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Paid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "multisig",
+            "type": "pubkey"
+          },
+          {
+            "name": "intent",
+            "type": "pubkey"
+          },
+          {
+            "name": "call_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "naira_cash",
+            "type": "u64"
+          },
+          {
+            "name": "naira_fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PayArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "call_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "decimals",
+            "type": "u8"
+          },
+          {
+            "name": "naira_cash",
+            "type": "u64"
+          },
+          {
+            "name": "naira_fee",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

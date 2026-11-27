@@ -27,13 +27,13 @@ First ten seconds for a visitor: the home page plays a 10 second call ("20,000 p
 
 ## 3. How it works
 
-1. **Mum's money** is USDC in a Squads v4 smart account on Solana. Her son is the owner. A server key is added only as a **spending limit member**: it can spend at most a daily cap, only to the destinations the son approved (the POS agents' bank payout addresses). It cannot send anywhere else and cannot change the rules.
+1. **Mum's money** is USDC in a Squads v4 smart account on Solana. Her son is the owner. The only spending limit member is a **PDA of the Sayso program**: it can spend at most a daily cap, only to the destinations the son approved (the POS agents' bank payout addresses). The phone server's key holds no Squads power at all; it can only ask the Sayso program to pay, and the son can pause it or swap it.
 2. **Top up:** the son sends USDC to mum's vault. Sayso calls mum (outbound ElevenLabs call) and tells her in her son's voice: "Mama, I sent you 50 dollars. That's about 78,000 naira."
 3. **At the POS:** mum calls Sayso. The ElevenLabs voice agent asks how much cash and the agent's code. A server tool looks up the agent: real registered bank name, bank, fee. The agent speaks the full quote in her son's voice and asks for her keypad PIN.
-4. **Payment:** on the right PIN, the server builds one Solana transaction:
-   - `sayso::record_payout` creates a payment intent account keyed to this call (amount, destination, naira memo). If that account already exists, the whole transaction fails, so a call can never pay twice.
-   - Squads `spending_limit_use` moves exactly that USDC from mum's vault to the agent's payout address. The Sayso program checks, by reading the transaction's own instruction list, that the Squads transfer has the same amount and destination as the intent.
-   - A memo carries the naira amount and a reference key.
+4. **Payment:** on the right PIN, the server calls `sayso::pay` once:
+   - It creates a payment intent account keyed to this call (amount, destination, naira cash and fee). If that account already exists, the whole transaction fails, so a call can never pay twice.
+   - It checks the per call maximum and that payments are not paused, then signs a CPI into Squads `spending_limit_use` with its PDA, which moves exactly that USDC from mum's vault to the agent's payout address. Squads enforces the daily cap and the approved list.
+   - The Squads memo and a `Paid` event carry the intent address and the naira amounts, so the agent screen can find the payment.
 5. **Agent screen:** finds the payment by its reference and shows "paid, confirmed, ₦20,000" with the Solana link. On mainnet the payout address is the agent's PAJ bank account address, so naira lands in his bank account.
 6. **New agent:** an agent not yet approved is a Squads proposal the son approves once from his phone. Until then the call says "I have sent this new agent to your son to check."
 7. **Ask anytime (Loop 2):** mum can call and ask "Did my son's money come?" or "How much do I have?". The son gets a call or SMS for anything unusual (new agent, cap reached, wrong PIN three times).
@@ -42,7 +42,7 @@ The voice model never decides anything. Code checks the PIN, the cap, the agent 
 
 ## 4. Full scope (one build)
 
-- Anchor program `sayso` (devnet, mainnet if budget allows): `record_payout` with intent PDA and instruction introspection of the Squads transfer.
+- Anchor program `sayso` (devnet `31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a`, mainnet if budget allows): `init_guard`, `update_guard`, `pay` (intent PDA per call, per call maximum, pause, CPI into Squads signed by the program's PDA).
 - Squads v4 setup scripts: create mum's smart account, son as owner, spending limit for the server key with daily cap and destinations, add agent as a proposal.
 - Voice: ElevenLabs agent with server tools (`lookup_agent`, `quote`, `verify_pin_and_pay`, `balance`, `recent_activity`), son's voice (cloned with consent, or a designed default), Yoruba, Hausa, Igbo and English; inbound phone number (Twilio) plus the web call widget; outbound arrival call.
 - Backend (TypeScript): tool webhooks, transaction builder, PIN check (hashed), call ledger, payout watcher.
@@ -60,7 +60,7 @@ The voice model never decides anything. Code checks the PIN, the cap, the agent 
 | Demo quality | Call as mum, cheat as the agent, hack the server: each ends on a real Solana transaction |
 | Deployment | Live web app, live phone number, program on devnet (mainnet if budget allows), real mainnet cash outs |
 | Repo quality | Program tests, invariant tests on the money rules, drill suite, threat model, build log |
-| Solana/SDK depth | Squads v4 spending limits with destinations, custom Anchor program with instruction introspection, memo and reference, devnet plus mainnet |
+| Solana/SDK depth | Squads v4 spending limits with destinations, custom Anchor program that is the only Squads spending limit member and signs a Squads CPI with its PDA, memo and reference, devnet plus mainnet |
 | Founder market fit | Builder lives in Nigeria, uses POS agents, sends and receives USDC |
 
 Sponsor tracks: ElevenLabs (voice agent, phone, cloned voice, African languages), Solana Mobile (only if an Android build is shipped; not planned unless time allows), Nigeria local track.

@@ -8,7 +8,7 @@ Deadline: Sunday Nov 29 2026, hour per the dashboard. Push after every green pha
 |---|---|---|---|
 | 0 | Repo, PRD, plan, checklist | main | Pushed to private repo jenzylove/sayso |
 | 1 | Spikes: Squads spending limit with destinations on devnet; off ramp timing on mainnet | main | `docs/spikes/*.md` with tx links; a server key spend to a listed address succeeds and to an unlisted address fails |
-| 2 | Anchor program `sayso`: `record_payout` with intent PDA and Squads instruction introspection | main | `anchor test` green: pays once, second pay fails, mismatched amount or destination fails; deployed to devnet |
+| 2 | Anchor program `sayso`: guard + `pay` with intent PDA, CPI into Squads signed by the program PDA | main | DONE: 11 tests green against real Squads cloned from devnet; deployed to devnet |
 | 3 | Core TypeScript library: Squads setup, transaction builder, PIN hashing, quote math (fee, naira estimate) as pure functions | sonnet agent, main review | Unit tests green; one real devnet payout through the library |
 | 4 | Supabase schema and data layer | sonnet agent, main review | Migrations applied; typed client; tests green |
 | 5 | Voice: ElevenLabs agent config as code, server tool webhooks, web call widget, Twilio number, outbound arrival call | main (opus) | A real call pays a devnet agent end to end; call transcript and tx stored |
@@ -22,8 +22,8 @@ Deadline: Sunday Nov 29 2026, hour per the dashboard. Push after every green pha
 
 | Risk | Status |
 |---|---|
-| Squads v4 spending limit honours a destinations list and rejects others on devnet | needs a spike (phase 1) |
-| Anchor 1.2 instruction introspection of the Squads `spending_limit_use` instruction (data layout, account order) | needs a spike (phase 2) |
+| Squads v4 spending limit honours a destinations list and rejects others on devnet | done: docs/spikes/squads-spending-limit.md |
+| Squads `spending_limit_use` layout and CPI with a PDA member | done: layout read from a real devnet tx, CPI tested |
 | PAJ API key access for a CAC registered business, and real payout time to Moniepoint or OPay | needs a spike (owner applies; mainnet only, no sandbox) |
 | Paycrest KYB takes 1 to 3 business days | known; apply now, backup rail |
 | ElevenLabs server tools latency inside a live call (tool must answer in a few seconds) | needs a spike (phase 5) |
