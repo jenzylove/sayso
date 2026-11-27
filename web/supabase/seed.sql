@@ -1,0 +1,2 @@
+-- Intentionally empty.
+-- Demo data is created by scripts against the live chain, never by static SQL.
