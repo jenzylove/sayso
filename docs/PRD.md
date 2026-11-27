@@ -42,7 +42,7 @@ The voice model never decides anything. Code checks the PIN, the cap, the agent 
 
 ## 4. Full scope (one build)
 
-- Anchor program `sayso` (devnet `31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a`, mainnet if budget allows): `init_guard`, `update_guard`, `pay` (intent PDA per call, per call maximum, pause, CPI into Squads signed by the program's PDA).
+- Anchor program `sayso` (devnet and mainnet `31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a`): `init_guard`, `update_guard`, `pay` (intent PDA per call, per call maximum, pause, CPI into Squads signed by the program's PDA).
 - Squads v4 setup scripts: create mum's smart account, son as owner, spending limit for the server key with daily cap and destinations, add agent as a proposal.
 - Voice: ElevenLabs agent with server tools (`lookup_agent`, `quote`, `verify_pin_and_pay`, `balance`, `recent_activity`), son's voice (cloned with consent, or a designed default), Yoruba, Hausa, Igbo and English; inbound phone number (Twilio) plus the web call widget; outbound arrival call.
 - Backend (TypeScript): tool webhooks, transaction builder, PIN check (hashed), call ledger, payout watcher.
