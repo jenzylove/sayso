@@ -470,3 +470,27 @@ body { font-size: 1.0625rem; }
 @media (prefers-reduced-motion: reduce) {
   .is-in .up, .is-in .timeline-line { animation: none; }
 }
+
+/* Hero glow, concentrated behind the card stack (reference 24) */
+.hero-glow {
+  position: absolute;
+  left: -6%;
+  right: -22%;
+  top: 6%;
+  bottom: -26%;
+  background:
+    radial-gradient(30% 34% at 24% 70%, rgba(255, 128, 64, 0.95), transparent 70%),
+    radial-gradient(30% 36% at 52% 62%, rgba(232, 62, 140, 0.9), transparent 70%),
+    radial-gradient(34% 40% at 72% 34%, rgba(150, 110, 245, 0.75), transparent 70%),
+    radial-gradient(30% 36% at 90% 80%, rgba(80, 200, 245, 0.85), transparent 70%);
+  filter: blur(42px);
+  pointer-events: none;
+}
+.hero-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 235, 245, 0.78) 45%, rgba(250, 190, 220, 0.62) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow);
+  color: #111114;
+}

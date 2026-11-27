@@ -39,33 +39,48 @@ const FAQ = [
 export default function Home() {
   return (
     <>
-      {/* HERO: the page plays a call */}
-      <div className="wash-warm">
-        <SiteHeader />
-        <section className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-14">
+      {/* HERO: restraint, one composed object */}
+      <SiteHeader />
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid min-h-[calc(100svh-5rem)] items-center gap-16 pb-10 pt-6 lg:grid-cols-[1fr_1fr] lg:pt-0">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-paper-2/70 px-3.5 py-1.5 text-sm font-medium text-ink-soft backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-palm" /> Cash at any POS stand, by voice
+            <p className="flex items-center gap-3 text-[0.95rem] font-medium text-ink-soft">
+              <span className="h-px w-7 bg-ink-soft" /> For families sending money home
             </p>
-            <h1 className="mt-6 font-display text-[2.8rem] leading-[1.06] sm:text-6xl lg:text-[4.3rem]">
-              Mum says the amount. The agent gets <span className="warm-text">exactly that.</span>
+            <h1 className="mt-6 font-display text-[3.4rem] leading-[1.02] sm:text-7xl lg:text-[5.2rem]">
+              Cash, just<br />
+              <span className="relative inline-block">
+                say
+                <svg className="absolute -bottom-3 left-[8%] w-[84%]" viewBox="0 0 100 14" fill="none" aria-hidden>
+                  <path d="M3 3c26 11 68 11 94 0" stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" />
+                </svg>
+              </span>{" "}
+              it.
             </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-soft">
-              Sayso is a phone line for mums collecting cash from the money their children send home. She calls, says how much she wants, and the POS agent is paid exactly that. Nobody can type a different amount.
+            <p className="mt-8 max-w-md text-[1.2rem] leading-relaxed text-ink-soft">
+              Mum calls Sayso at any POS stand and says the amount. The agent is paid exactly that, from the money her son sends.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-6">
-              <Link href="/demo" className="btn btn-palm">Try the live demo</Link>
-              <a href="#how" className="font-semibold underline decoration-2 underline-offset-[6px]">See how it works</a>
+            <div className="mt-9 flex flex-wrap items-center gap-7">
+              <Link href="/demo" className="btn btn-palm">Try the demo</Link>
+              <a href="#how" className="font-semibold underline decoration-2 underline-offset-[7px]">How it works</a>
             </div>
-            <ul className="mt-12 grid max-w-lg grid-cols-1 gap-4 border-t border-rule pt-6 text-sm text-ink-soft sm:grid-cols-3">
-              <li><span className="block font-display text-base text-ink">Any phone</span>even a basic one</li>
-              <li><span className="block font-display text-base text-ink">Her own account</span>Sayso never holds it</li>
-              <li><span className="block font-display text-base text-ink">Her son&apos;s rules</span>enforced on Solana</li>
-            </ul>
           </div>
           <HeroCall />
-        </section>
-      </div>
+        </div>
+        <div className="flex flex-col gap-6 border-t border-rule py-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink text-paper-2">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+            </span>
+            <p className="leading-snug text-ink-soft">
+              Her son&apos;s rules are enforced on Solana.
+              <br />
+              <Link href="/demo#hack" className="font-semibold text-ink underline underline-offset-4">Try to steal the money</Link>
+            </p>
+          </div>
+          <p className="font-semibold">Solana <span className="text-ink-faint">/</span> ElevenLabs <span className="text-ink-faint">/</span> PAJ</p>
+        </div>
+      </section>
 
       {/* 01 THE MOMENT */}
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
@@ -78,11 +93,11 @@ export default function Home() {
             </p>
             <dl className="mt-10 grid max-w-md grid-cols-2 gap-6">
               <div>
-                <dt className="warm-text font-display text-4xl">₦52.26B</dt>
+                <dt className="font-display text-4xl">₦52.26B</dt>
                 <dd className="mt-1 text-sm text-ink-soft">lost to fraud in Nigeria in 2024, up from ₦17.67B. <span className="text-ink-faint">NIBSS</span></dd>
               </div>
               <div>
-                <dt className="warm-text font-display text-4xl">26.37%</dt>
+                <dt className="font-display text-4xl">26.37%</dt>
                 <dd className="mt-1 text-sm text-ink-soft">of fraud incidents happened on POS channels. <span className="text-ink-faint">NIBSS fraud index</span></dd>
               </div>
             </dl>
@@ -98,7 +113,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="lg:sticky lg:top-10 lg:self-start">
             <Kicker n="02" label="With Sayso" />
-            <h2 className="mt-4 font-display text-4xl leading-[1.08] sm:text-5xl">Now she just <span className="warm-text">says it.</span></h2>
+            <h2 className="mt-4 font-display text-4xl leading-[1.08] sm:text-5xl">Now she just says it.</h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">One phone call connects three people. Each step is done by a part that cannot be talked out of the rules.</p>
             <Link href="/demo" className="btn btn-palm mt-8">Play the call yourself</Link>
           </div>
@@ -199,7 +214,7 @@ export default function Home() {
       {/* CLOSING */}
       <section className="px-4 pb-24 sm:px-6">
         <div className="wash-warm mx-auto max-w-6xl rounded-[2.5rem] border border-rule bg-paper-2 px-6 py-16 text-center sm:px-12 sm:py-20">
-          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] sm:text-6xl">Give her a line she can <span className="warm-text">trust.</span></h2>
+          <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.08] sm:text-6xl">Give her a line she can trust.</h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-ink-soft">Set up her account, make the call, and watch the agent get paid. About a minute, free, on test money.</p>
           <Link href="/demo" className="btn btn-palm mt-9">Try the live demo</Link>
         </div>
