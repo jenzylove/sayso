@@ -11,18 +11,29 @@ export const metadata: Metadata = {
 export default function DemoPage() {
   return (
     <>
-      <div className="adire">
-        <SiteHeader />
-        <header className="mx-auto max-w-6xl px-4 pb-4 pt-10 sm:px-6 sm:pt-16">
-          <p className="eyebrow">The one minute demo · Solana devnet, test money</p>
-          <h1 className="mt-4 max-w-4xl font-display text-[2.6rem] leading-[1.03] sm:text-7xl">
-            Be the son. Be mum. Be the agent. Then be the thief.
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-soft">
-            Everything here is real: real Solana transactions, a real voice call, the real server key. Only the money is test money, so no naira moves.
-          </p>
-        </header>
-      </div>
+      <SiteHeader />
+      <header className="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 sm:pt-14">
+        <span className="pill-label">Live demo · Solana devnet · test money</span>
+        <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.05] sm:text-6xl">See a full cash out in about a minute.</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">
+          Sayso has three people: a mum at a POS stand, her son who sends the money, and the POS agent who gives her cash.
+          Here you play each of them in turn, on real Solana transactions with test money. No naira moves and no wallet is needed.
+        </p>
+        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["1", "Set up mum's account", "As her son: create her account with test money and one approved agent."],
+            ["2", "Call as mum", "Talk to Sayso, ask for cash, type her PIN on the keypad."],
+            ["3", "Watch the agent's phone", "See PAID with the exact amount the moment it confirms."],
+            ["4", "Try to steal it", "Use the real server key to attack her account. Solana refuses."],
+          ].map(([n, t, d]) => (
+            <li key={n} className="tile p-5">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-ink font-display text-paper-2">{n}</span>
+              <p className="mt-3 font-display text-lg">{t}</p>
+              <p className="mt-1 text-sm text-ink-soft">{d}</p>
+            </li>
+          ))}
+        </ol>
+      </header>
       <DemoClient />
       <SiteFooter />
     </>

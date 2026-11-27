@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Young_Serif, Schibsted_Grotesk, Martian_Mono } from "next/font/google";
+import { Jost, Manrope, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Young_Serif({ weight: "400", subsets: ["latin"], variable: "--font-young-serif", display: "swap" });
-const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
-const mono = Martian_Mono({ subsets: ["latin"], variable: "--font-martian", display: "swap" });
+const display = Jost({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-jost", display: "swap" });
+const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Sayso: she says the amount, the agent gets exactly that",
@@ -16,8 +16,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4ecdc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0e24" },
+    { media: "(prefers-color-scheme: light)", color: "#eeeef1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0d10" },
   ],
 };
 

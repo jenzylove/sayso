@@ -81,7 +81,7 @@ export function DemoClient() {
   return (
     <>
       {/* STEP 1 */}
-      <Step n={1} title="Become the son" lead="Make a family on Solana devnet: an account for mum that you, her son, own. It comes with test money and one approved POS agent.">
+      <Step n={1} title="Set up mum's account" lead="You are her son. Give her a name and a PIN. Sayso creates her account on Solana that only you control, puts 100 test dollars in it, and approves one POS agent, Musa, so she can collect cash from him.">
         {!family ? (
           <form
             className="space-y-6"
@@ -159,7 +159,7 @@ export function DemoClient() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="grid gap-16 lg:grid-cols-2 lg:gap-12">
             <div>
-              <StepHead n={2} title="Call as mum" lead="Press the green button and talk. Ask for some cash, give the agent code, listen to the quote, then type her PIN on the keypad." />
+              <StepHead n={2} title="Call as mum" lead="Now you are mum at Musa's POS stand. Press the green button and talk: say how much cash you want and the agent code MUSA. Sayso reads back the exact amount; type her PIN on the keypad to pay." />
               {agentCode && (
                 <p className="mb-6 rounded-full bg-paper-2 px-4 py-2 text-[0.95rem]">
                   Try saying: <span className="font-display text-palm">&ldquo;I want five thousand naira, agent {agentCode.split("").join(" ")}.&rdquo;</span>
@@ -168,7 +168,7 @@ export function DemoClient() {
               <CallPhone familyId={family?.familyId ?? null} demoPin={family?.demoPin} onPaid={() => family && refresh(family.familyId)} />
             </div>
             <div>
-              <StepHead n={3} title="Play the POS agent" lead="This is the agent's phone. When mum's payment confirms, it shows PAID with the exact amount. He has nothing to type." />
+              <StepHead n={3} title="Watch the agent's phone" lead="This is Musa's screen. He has no box to type an amount. When mum's payment confirms on Solana, it shows PAID and the exact cash to count out." />
               {agentCode ? (
                 <>
                   <div className="hidden lg:block">
