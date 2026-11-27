@@ -29,7 +29,7 @@ web/                Next.js (App Router, TypeScript, strict). Deployed to Vercel
   4. Config transaction `AddSpendingLimit`: members = [sayso member PDA], destinations = approved agent payout wallets, mint = USDC, period Day, amount = daily cap. Then proposalCreate, proposalApprove, configTransactionExecute (with `rentPayer`, `spendingLimits: [pda]`).
   5. Approving a new agent = one config transaction with `RemoveSpendingLimit` (old) + `AddSpendingLimit` (new list, new createKey). Note: the day's spend counter resets with a new limit.
 - Pay: server signs `sayso::pay(call_id, amount, decimals=6, naira_cash, naira_fee)`; compute budget 400k units. The destination's USDC ATA must already exist (create it idempotently in the same tx, server pays).
-- Devnet USDC: a test mint we create (labelled "test USDC"), 6 decimals. Mainnet USDC `EPjFWdd5AufqSNqeM2qFJyd9kAzZtbjWb1KZhFsJ4BxX` (not used yet).
+- Devnet USDC: a test mint we create (labelled "test USDC"), 6 decimals. Mainnet USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (not used yet).
 - Devnet payer for scripts and tests: keypair file at `C:\Users\LENOVO\sayso-launch\keys\devnet-payer.json` (1.5 devnet SOL). Never copy key files into the repo. Use RPC `https://api.devnet.solana.com`; the RPC airdrop is closed.
 
 ## Money and units

@@ -2,7 +2,7 @@ import { PublicKey } from "@solana/web3.js";
 
 export const SAYSO_PROGRAM_ID = new PublicKey("31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a");
 export const SQUADS_PROGRAM_ID = new PublicKey("SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf");
-export const MAINNET_USDC = new PublicKey("EPjFWdd5AufqSNqeM2qFJyd9kAzZtbjWb1KZhFsJ4BxX");
+export const MAINNET_USDC = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 export const MAINNET_GENESIS_HASH = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 
 export const SEEDS = {
