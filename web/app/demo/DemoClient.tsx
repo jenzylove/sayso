@@ -6,6 +6,7 @@ import { createDemoFamily, explorerAddress, getFamily, type ApiError, type Famil
 import { formatUsdc } from "@/lib/core/format";
 import { DEMO_FAMILY_KEY, readLocal, shortAddr, writeLocal } from "@/lib/site";
 import { ErrorLine, Spinner } from "@/components/Notice";
+import { SonPhone } from "@/components/demo/SonPhone";
 import { CallPhone } from "@/components/demo/CallPhone";
 import { HackPanel } from "@/components/demo/HackPanel";
 
@@ -188,6 +189,17 @@ export function DemoClient() {
               )}
             </div>
           </div>
+          {family && (
+            <div className="mt-16 grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+              <div>
+                <h3 className="font-display text-2xl">A new agent? Her son decides.</h3>
+                <p className="mt-2 max-w-md text-ink-soft">
+                  Sayso only pays agents her son approved. Call again and ask for agent KEMI: Sayso refuses, and sends Kemi to her son&apos;s phone. One tap approves her on Solana; ask again and it pays.
+                </p>
+              </div>
+              <SonPhone familyId={family.familyId} />
+            </div>
+          )}
         </div>
       </section>
 

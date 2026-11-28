@@ -64,6 +64,7 @@ export async function approveAgentForFamily(familyId: string, agentCode: string)
   if (!fam.spending_limit) throw new ToolError("no_limit", "No spending limit on chain.");
   const agent = await getAgentByCode(agentCode.toUpperCase(), fam.network);
   if (!agent) throw new ToolError("unknown_agent", "No agent with that code.");
+  if (fam.network === "devnet" && agent.code === "BAYO") throw new ToolError("reserved", "Bayo stays unapproved in the demo, so the theft test against him keeps working. Try Kemi.");
   const current = await approvedAgentAddresses(fam.id);
   if (current.includes(agent.payout_address)) return { alreadyApproved: true };
   const son = Keypair.fromSecretKey(bs58.decode(fam.demo_son_secret));

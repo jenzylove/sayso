@@ -22,6 +22,7 @@ function wallet(code: string): Keypair {
   for (const a of [
     { code: "MUSA", display_name: "Musa (demo agent)", account_name: "MUSA IBRAHIM (DEMO)", fee_naira: 200 },
     { code: "BAYO", display_name: "Bayo (demo agent)", account_name: "BAYO ADEYEMI (DEMO)", fee_naira: 100 },
+    { code: "KEMI", display_name: "Kemi (demo agent)", account_name: "KEMI OKAFOR (DEMO)", fee_naira: 150 },
   ]) {
     const w = wallet(a.code);
     const { error } = await db.from("agents").upsert({

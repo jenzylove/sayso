@@ -1,6 +1,6 @@
 import "server-only";
 import { PublicKey } from "@solana/web3.js";
-import { getAgentByCode, createPendingPayout, confirmPayout, failPayout, endCall, logEvent, recordPinFailure, resetPinFailures } from "@/lib/db/repo";
+import { requestAgent, getAgentByCode, createPendingPayout, confirmPayout, failPayout, endCall, logEvent, recordPinFailure, resetPinFailures } from "@/lib/db/repo";
 import { quote as makeQuote } from "@/lib/core/quote";
 import { verifyPin } from "@/lib/core/pin";
 import { callIdBytes } from "@/lib/core/callId";
@@ -33,6 +33,7 @@ export async function lookupAgent(callId: string, agentCode: string) {
     return { found: false, spoken: `I could not find an agent with the code ${cleanCode(agentCode).split("").join(" ")}. Please ask the agent for his Sayso code again.` };
   }
   const status = await approvalStatus(family.id, agent.id);
+  if (status === "none") await requestAgent(family.id, agent.id);
   const fee = BigInt(agent.fee_naira);
   return {
     found: true,
@@ -42,7 +43,7 @@ export async function lookupAgent(callId: string, agentCode: string) {
     fee_naira: fee.toString(),
     spoken: status === "approved"
       ? `This agent is ${agent.account_name} at ${agent.bank_name}. Your son approved this agent. The agent fee is ${spokenNaira(fee)}.`
-      : `This agent is ${agent.account_name} at ${agent.bank_name}. Your son has not approved this agent yet, so I cannot pay him today. I will tell your son.`,
+      : `This agent is ${agent.account_name} at ${agent.bank_name}. Your son has not approved this agent yet. I have sent this agent to your son to approve. Once he says yes, I can pay.`,
   };
 }
 
@@ -51,9 +52,11 @@ export async function quoteTool(callId: string, agentCode: string, cashNaira: nu
   if (family.locked) throw new ToolError("locked", "Payments are locked after three wrong PINs. Her son must unlock them.");
   const agent = await getAgentByCode(cleanCode(agentCode), family.network);
   if (!agent) throw new ToolError("unknown_agent", "No agent with that code.");
-  if ((await approvalStatus(family.id, agent.id)) !== "approved") {
+  const st = await approvalStatus(family.id, agent.id);
+  if (st !== "approved") {
+    if (st === "none") await requestAgent(family.id, agent.id);
     await logEvent(family.id, "agent_pending", { agent_code: agent.code, call_id: call.id });
-    return { quoted: false, spoken: `Your son has not approved ${agent.account_name} yet, so I cannot pay this agent. I have told your son.` };
+    return { quoted: false, spoken: `Your son has not approved ${agent.account_name} yet, so I cannot pay this agent. I have sent this agent to your son to approve. Once he says yes, ask me again.` };
   }
   const cash = BigInt(String(cashNaira).replace(/[^0-9]/g, "") || "0");
   if (cash <= 0n) throw new ToolError("bad_amount", "The cash amount must be above zero.");
