@@ -5,8 +5,8 @@ import { CallPhone } from "@/components/demo/CallPhone";
 export const metadata: Metadata = { title: "Call Sayso", description: "Mum's Sayso line: say the amount and the agent's code." };
 
 /** Mum's own line for her account: one big call button, nothing else to read. */
-export default async function CallPage({ params }: { params: Promise<{ familyId: string }> }) {
-  const { familyId } = await params;
+export default async function CallPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
   return (
     <>
       <SiteHeader />
@@ -14,7 +14,7 @@ export default async function CallPage({ params }: { params: Promise<{ familyId:
         <h1 className="text-center font-display text-3xl">Call Sayso</h1>
         <p className="mt-2 text-center text-ink-soft">Say how much cash you want and the agent&apos;s code. Then type your PIN.</p>
         <div className="mt-8">
-          <CallPhone familyId={familyId} />
+          <CallPhone familyId={token} />
         </div>
       </main>
     </>

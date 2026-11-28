@@ -2,6 +2,7 @@
 //   npx tsx scripts/mainnet-family.ts create <sonKeyFile> <pin> <mumName> <sonName> <firstAgentCode>
 //   npx tsx scripts/mainnet-family.ts approve <sonKeyFile> <familyId> <agentCode>
 //   npx tsx scripts/mainnet-family.ts pin <familyId> <newPin>
+//   npx tsx scripts/mainnet-family.ts tokens <familyId>   (new son and call links; old ones stop working)
 //   npx tsx scripts/mainnet-family.ts show <familyId>
 // Reads Supabase keys from ../.env. Mainnet USDC, real money: limits are small on purpose.
 import * as fs from "fs";
@@ -67,6 +68,17 @@ async function setPin(familyId: string, pin: string) {
   console.log("PIN updated");
 }
 
+async function tokens(familyId: string) {
+  const { createHash, randomBytes } = await import("crypto");
+  const h = (t: string) => createHash("sha256").update(`sayso-token:${t}`).digest("hex");
+  const son = randomBytes(32).toString("hex"), call = randomBytes(32).toString("hex");
+  const { error } = await db.from("families").update({ son_token_hash: h(son), call_token_hash: h(call) }).eq("id", familyId);
+  if (error) throw new Error(error.message);
+  const base = process.env.BASE ?? "https://sayso-mainnet.vercel.app";
+  console.log("mum's call link:", `${base}/call/${call}`);
+  console.log("son's page:     ", `${base}/son/${familyId}#t=${son}`);
+}
+
 async function show(familyId: string) {
   const { data: fam } = await db.from("families").select("*").eq("id", familyId).single();
   const bal = await conn.getTokenAccountBalance(getAssociatedTokenAddressSync(MAINNET_USDC, new PublicKey(fam.vault), true)).catch(() => null);
@@ -74,4 +86,4 @@ async function show(familyId: string) {
 }
 
 const [cmd, ...a] = process.argv.slice(2);
-(cmd === "create" ? create(a[0], a[1], a[2], a[3], a[4]) : cmd === "approve" ? approve(a[0], a[1], a[2]) : cmd === "pin" ? setPin(a[0], a[1]) : show(a[0])).catch((e) => { console.error(e?.message ?? e); process.exit(1); });
+(cmd === "create" ? create(a[0], a[1], a[2], a[3], a[4]) : cmd === "approve" ? approve(a[0], a[1], a[2]) : cmd === "pin" ? setPin(a[0], a[1]) : cmd === "tokens" ? tokens(a[0]) : show(a[0])).catch((e) => { console.error(e?.message ?? e); process.exit(1); });

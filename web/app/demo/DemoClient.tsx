@@ -144,7 +144,7 @@ export function DemoClient() {
             </dl>
             {viewError && <ErrorLine error={viewError} what="The son's view could not load" />}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href={`/son/${family.familyId}`} className="btn btn-ghost">
+              <Link href={`/son/${family.familyId}${family.sonToken ? `#t=${family.sonToken}` : ""}`} className="btn btn-ghost">
                 Open the son&apos;s page
               </Link>
               <button type="button" onClick={reset} className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink">

@@ -1,3 +1,4 @@
+import { issueTokens } from "./access";
 import "server-only";
 import { Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import bs58 from "bs58";
@@ -53,7 +54,8 @@ export async function createDemoFamily(p: { mumName?: string; sonName?: string; 
   await requestAgent(fam.id, demoAgent.id);
   await markAgentApproved(fam.id, demoAgent.id, acct.txs[1]);
   await logEvent(fam.id, "family_created", { txs: [...acct.txs, fundTx] });
-  return { familyId: fam.id, multisig: acct.multisig.toBase58(), vault: acct.vault.toBase58(), txs: [...acct.txs, fundTx] };
+  const tokens = await issueTokens(fam.id);
+  return { familyId: fam.id, ...tokens, multisig: acct.multisig.toBase58(), vault: acct.vault.toBase58(), txs: [...acct.txs, fundTx] };
 }
 
 /** The son approves an agent: a Squads config transaction replaces the spending limit with the new list. */

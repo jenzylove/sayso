@@ -4,8 +4,9 @@ import * as fs from "fs";
 
 const BASE = process.argv[2] ?? "http://localhost:3100";
 const SECRET = fs.readFileSync("../.env", "utf8").match(/^SAYSO_TOOL_SECRET=(.*)$/m)?.[1]?.trim();
+let SON = "";
 const post = async (path: string, body: unknown, tool = false) => {
-  const r = await fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", ...(tool ? { "x-sayso-tool-secret": SECRET! } : {}) }, body: JSON.stringify(body) });
+  const r = await fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", ...(tool ? { "x-sayso-tool-secret": SECRET! } : {}), ...(SON ? { "x-son-token": SON } : {}) }, body: JSON.stringify(body) });
   return r.json() as Promise<Record<string, any>>;
 };
 const show = (label: string, v: unknown) => console.log(`\n${label}\n  ${JSON.stringify(v)}`);
@@ -14,7 +15,8 @@ const show = (label: string, v: unknown) => console.log(`\n${label}\n  ${JSON.st
   const fam = await post("/api/family", { pin: "2468", mumName: "Mama Ada", sonName: "Tunde" });
   show("family", { ok: fam.ok, familyId: fam.familyId, multisig: fam.multisig, error: fam.error });
   if (!fam.ok) return;
-  const call = await post("/api/call/start", { familyId: fam.familyId });
+  SON = fam.sonToken;
+  const call = await post("/api/call/start", { callToken: fam.callToken });
   show("call start", { ok: call.ok, callId: call.callId, token: !!call.conversationToken, error: call.error });
   const c = call.callId;
   show("tool without secret", await post("/api/tools/lookup-agent", { call_id: c, agent_code: "MUSA" }));

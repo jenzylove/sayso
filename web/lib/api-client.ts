@@ -5,6 +5,8 @@
 // Money fields are strings of integers. Readers below accept camelCase or snake_case
 // field names so the pages keep working while the routes settle.
 
+import { saveTokens, tokensFor } from "./site";
+
 export type Network = "devnet" | "mainnet";
 
 export interface ApiError {
@@ -16,6 +18,8 @@ export interface ApiError {
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 type Json = Record<string, unknown>;
+
+const sonHeaders = (familyId: string): Record<string, string> => { const t = tokensFor(familyId).son; return t ? { "x-son-token": t } : {}; };
 
 async function call(path: string, init?: RequestInit): Promise<Result<Json>> {
   let res: Response;
@@ -60,8 +64,8 @@ async function call(path: string, init?: RequestInit): Promise<Result<Json>> {
   };
 }
 
-const post = (path: string, body: unknown) => call(path, { method: "POST", body: JSON.stringify(body) });
-const get = (path: string) => call(path);
+const post = (path: string, body: unknown, headers: Record<string, string> = {}) => call(path, { method: "POST", body: JSON.stringify(body), headers });
+const get = (path: string, headers: Record<string, string> = {}) => call(path, { headers });
 
 function map<T>(r: Result<Json>, fn: (d: Json) => T): Result<T> {
   if (!r.ok) return r;
@@ -123,6 +127,8 @@ export interface FamilyCreated {
   agentCode?: string;
   /** Demo families only: the PIN the server set for mum, so a visitor can play her. */
   demoPin?: string;
+  sonToken?: string;
+  callToken?: string;
 }
 
 export function createDemoFamily(input: { pin: string; mumName?: string; sonName?: string }): Promise<Result<FamilyCreated>> {
@@ -134,8 +140,13 @@ export function createDemoFamily(input: { pin: string; mumName?: string; sonName
       network: (str(d, "network") as Network) ?? "devnet",
       agentCode: str(d, "agentCode", "agent_code"),
       demoPin: str(d, "demoPin", "demo_pin") ?? input.pin,
+      sonToken: str(d, "sonToken"),
+      callToken: str(d, "callToken"),
     })),
-  );
+  ).then((r) => {
+    if (r.ok) saveTokens(r.data.familyId, { son: r.data.sonToken, call: r.data.callToken });
+    return r;
+  });
 }
 
 export interface AgentSummary {
@@ -228,7 +239,7 @@ export interface FamilyView {
 const big = (v: string | undefined) => (v !== undefined && /^-?\d+$/.test(v) ? BigInt(v) : undefined);
 
 export function getFamily(id: string): Promise<Result<FamilyView>> {
-  return get(`/api/family/${encodeURIComponent(id)}`).then((r) =>
+  return get(`/api/family/${encodeURIComponent(id)}`, sonHeaders(id)).then((r) =>
     map(r, (d) => {
       const fam = field(d, "family") ?? d;
       const chain = field(d, "chain") ?? fam;
@@ -267,7 +278,7 @@ export function getFamily(id: string): Promise<Result<FamilyView>> {
 }
 
 export function approveAgent(familyId: string, agentCode: string): Promise<Result<{ txSig?: string; explorerUrl?: string; status?: string }>> {
-  return post(`/api/family/${encodeURIComponent(familyId)}/agents`, { agentCode }).then((r) =>
+  return post(`/api/family/${encodeURIComponent(familyId)}/agents`, { agentCode }, sonHeaders(familyId)).then((r) =>
     map(r, (d) => {
       const sig = str(d, "txSig", "tx_sig", "tx", "approvedTx", "approved_tx");
       return {
@@ -280,7 +291,7 @@ export function approveAgent(familyId: string, agentCode: string): Promise<Resul
 }
 
 export function setPaused(familyId: string, paused: boolean): Promise<Result<{ paused: boolean; txSig?: string; explorerUrl?: string }>> {
-  return post(`/api/family/${encodeURIComponent(familyId)}/pause`, { paused }).then((r) =>
+  return post(`/api/family/${encodeURIComponent(familyId)}/pause`, { paused }, sonHeaders(familyId)).then((r) =>
     map(r, (d) => {
       const sig = str(d, "txSig", "tx_sig");
       return { paused: bool(d, "paused") ?? paused, txSig: sig, explorerUrl: str(d, "explorerUrl") ?? (sig ? explorerTx(sig) : undefined) };
@@ -297,8 +308,10 @@ export interface CallStarted {
   dynamicVariables?: Record<string, string | number | boolean>;
 }
 
-export function startCall(familyId: string): Promise<Result<CallStarted>> {
-  return post("/api/call/start", { familyId, channel: "web" }).then((r) =>
+/** Accepts mum's call token directly (her call link), or a family id whose call token this browser holds. */
+export function startCall(familyIdOrToken: string): Promise<Result<CallStarted>> {
+  const callToken = /^[0-9a-f]{64}$/.test(familyIdOrToken) ? familyIdOrToken : tokensFor(familyIdOrToken).call ?? "";
+  return post("/api/call/start", { callToken, channel: "web" }).then((r) =>
     map(r, (d) => {
       const dv = field(d, "dynamicVariables", "dynamic_variables");
       return {
@@ -490,7 +503,7 @@ export interface HackResult {
 }
 
 export function runHack(familyId: string, attack: Attack): Promise<Result<HackResult>> {
-  return post("/api/proof/hack", { familyId, attack }).then((r) =>
+  return post("/api/proof/hack", { familyId, attack }, sonHeaders(familyId)).then((r) =>
     map(r, (d) => {
       const sig = str(d, "txSig", "tx_sig");
       const err = field(d, "error");

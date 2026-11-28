@@ -116,7 +116,7 @@ Everything in this repository was built during the Dev3pack Global Hackathon, No
 - Someone who learns her PIN can spend at most the daily limit, and only at agents her son approved.
 - Agents register once to be paid (about two minutes). In return a Sayso payment cannot be a fake alert or be reversed.
 - Her money comes from her son as USDC on Solana; this fits families with someone sending money home.
-- The PAJ rate can move between the quote and the agent's cash out; in the first run the agent received ₦12.20 less than the quote.
+- PAJ pays naira on whole cents of USDC, so a few kobo of each payment stay in the agent's wallet until his next cash out, and the rate can move slightly between quote and cash out.
 - Today the call runs in the browser; a phone number is next.
 
 ## License

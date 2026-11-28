@@ -1,3 +1,4 @@
+import { familyIdForCallToken } from "@/lib/server/access";
 import { handler } from "@/lib/server/http";
 import { ToolError } from "@/lib/server/tools";
 import { newCallId } from "@/lib/core/callId";
@@ -8,9 +9,9 @@ import { elevenAgentId } from "@/lib/server/env";
 import { limit } from "@/lib/server/limit";
 export const runtime = "nodejs";
 
-export const POST = handler<{ familyId: string; channel?: "web" }>(async (b, req) => {
+export const POST = handler<{ callToken: string; channel?: "web" }>(async (b, req) => {
   await limit(req, "call", 8, 60);
-  const family = await getFamilyChain(String(b.familyId ?? ""));
+  const family = await getFamilyChain(await familyIdForCallToken(String(b.callToken ?? "")));
   if (!family) throw new ToolError("unknown_family", "No family with that id.");
   const callId = newCallId();
   await startCall(callId, family.id, "web");

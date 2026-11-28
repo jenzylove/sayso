@@ -1,3 +1,5 @@
+import { ToolError } from "@/lib/server/tools";
+import { requireSon } from "@/lib/server/access";
 import { safeMessage } from "@/lib/server/http";
 import { NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
@@ -10,9 +12,10 @@ import { offrampRate } from "@/lib/server/paj";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   try {
+    await requireSon(req, id);
     const f = await getFamilyChain(id);
     if (!f) return NextResponse.json({ ok: false, error: { code: "unknown_family", message: "No such family" } }, { status: 404 });
     const [usdc, guard, agents, payouts, rate] = await Promise.all([
@@ -36,6 +39,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       payouts: payouts.map((p) => ({ callId: p.call_id, nairaCash: String(p.naira_cash), nairaFee: String(p.naira_fee), usdc: String(p.usdc_amount), status: p.status, txSig: p.tx_sig, explorerUrl: p.tx_sig ? explorerTx(p.tx_sig, net) : null, at: p.created_at })),
     });
   } catch (e) {
-    return NextResponse.json({ ok: false, error: { code: "server_error", message: safeMessage(e) } }, { status: 500 });
+    return NextResponse.json({ ok: false, error: { code: e instanceof ToolError ? e.code : "server_error", message: safeMessage(e) } }, { status: e instanceof ToolError ? 403 : 500 });
   }
 }

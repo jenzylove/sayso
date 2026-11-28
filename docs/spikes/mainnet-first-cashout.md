@@ -13,3 +13,5 @@ Date: Nov 28 2026. Site https://sayso-mainnet.vercel.app. Program `31xNBgzUhVJJs
 | Naira | PAJ order `6b0ac1fb615f076db6cb2c16` status COMPLETED, ₦1,087.80 to the agent's OPay account; bank alert received about 13:00 Lagos, about 2 minutes after the cash out was sent at 12:58:43 (reported by the account owner) |
 
 Run through the HTTP tools (no voice) to save voice credits; the voice path is proven separately in `voice-e2e.md`.
+
+Note on the ₦12.20 gap: PAJ pays naira on whole cents of USDC, so the cash out sent 0.76 of the 0.768264 USDC received. The 0.008264 USDC (about ₦11.80) stays in the agent's wallet and goes out with his next cash out; the remaining ₦0.40 is the rate moving between quote and cash out.

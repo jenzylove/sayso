@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { approveAgent, explorerAddress, getFamily, setPaused, type AgentSummary, type ApiError, type FamilyView } from "@/lib/api-client";
 import { formatNaira, formatUsdc } from "@/lib/core/format";
 import { usePoll } from "@/lib/usePoll";
-import { shortAddr } from "@/lib/site";
+import { saveTokens, shortAddr } from "@/lib/site";
 import { EmptyLine, ErrorLine, ExplorerLink, Spinner } from "@/components/Notice";
 
 export function SonClient({ familyId }: { familyId: string }) {
@@ -16,6 +16,9 @@ export function SonClient({ familyId }: { familyId: string }) {
   const [code, setCode] = useState("");
 
   const load = useCallback(async () => {
+    // The son's link carries his token after #t= (never sent to the server in the URL); keep it in this browser.
+    const m = typeof window !== "undefined" ? window.location.hash.match(/t=([0-9a-f]{64})/) : null;
+    if (m) saveTokens(familyId, { son: m[1] });
     const r = await getFamily(familyId);
     if (r.ok) {
       setView(r.data);

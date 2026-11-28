@@ -23,3 +23,22 @@ export function writeLocal(key: string, value: string | null): void {
     else localStorage.setItem(key, value);
   } catch {}
 }
+
+/** Access tokens per family, kept in this browser only: son (read, approve, pause) and call (start a call). */
+export const TOKENS_KEY = "sayso.tokens";
+export type FamilyTokens = { son?: string; call?: string };
+export function tokensFor(familyId: string): FamilyTokens {
+  try {
+    const all = JSON.parse(readLocal(TOKENS_KEY) ?? "{}") as Record<string, FamilyTokens>;
+    return all[familyId] ?? {};
+  } catch {
+    return {};
+  }
+}
+export function saveTokens(familyId: string, t: FamilyTokens): void {
+  try {
+    const all = JSON.parse(readLocal(TOKENS_KEY) ?? "{}") as Record<string, FamilyTokens>;
+    all[familyId] = { ...all[familyId], ...Object.fromEntries(Object.entries(t).filter(([, v]) => v)) };
+    writeLocal(TOKENS_KEY, JSON.stringify(all));
+  } catch {}
+}
