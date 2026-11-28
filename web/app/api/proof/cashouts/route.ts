@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/server/http";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db/client";
 import { explorerTx } from "@/lib/solana/constants";
@@ -14,6 +15,6 @@ export async function GET() {
     });
     return NextResponse.json({ ok: true, cashouts });
   } catch (e) {
-    return NextResponse.json({ ok: false, error: { code: "server_error", message: e instanceof Error ? e.message : String(e) } }, { status: 500 });
+    return NextResponse.json({ ok: false, error: { code: "server_error", message: safeMessage(e) } }, { status: 500 });
   }
 }

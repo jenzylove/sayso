@@ -1,3 +1,5 @@
+import { ToolError } from "@/lib/server/tools";
+import { safeMessage } from "@/lib/server/http";
 import { NextResponse } from "next/server";
 import { Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
@@ -11,10 +13,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const b = (await req.json().catch(() => ({}))) as { paused?: boolean };
   try {
     const f = await getFamilyChain(id);
-    if (!f) throw new Error("No such family");
-    if (!f.demo_son_secret) throw new Error("On mainnet the son pauses from his own wallet.");
+    if (!f) throw new ToolError("unknown_family", "No such family.");
+    if (!f.demo_son_secret) throw new ToolError("son_signs", "On mainnet the son pauses from his own wallet.");
     const son = Keypair.fromSecretKey(bs58.decode(f.demo_son_secret));
     const sig = await sendAndConfirmTransaction(conn(), new Transaction().add(updateGuardIx({ owner: son.publicKey, multisig: new PublicKey(f.multisig), paused: !!b.paused })), [son], { commitment: "confirmed" });
     return NextResponse.json({ ok: true, paused: !!b.paused, txSig: sig, explorerUrl: explorerTx(sig, getNetwork()) });
-  } catch (e) { return NextResponse.json({ ok: false, error: { code: "server_error", message: e instanceof Error ? e.message : String(e) } }, { status: 400 }); }
+  } catch (e) { return NextResponse.json({ ok: false, error: { code: "server_error", message: safeMessage(e) } }, { status: 400 }); }
 }

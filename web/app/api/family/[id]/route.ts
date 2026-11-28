@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/server/http";
 import { NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
 import { getFamilyChain } from "@/lib/server/store";
@@ -35,6 +36,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       payouts: payouts.map((p) => ({ callId: p.call_id, nairaCash: String(p.naira_cash), nairaFee: String(p.naira_fee), usdc: String(p.usdc_amount), status: p.status, txSig: p.tx_sig, explorerUrl: p.tx_sig ? explorerTx(p.tx_sig, net) : null, at: p.created_at })),
     });
   } catch (e) {
-    return NextResponse.json({ ok: false, error: { code: "server_error", message: e instanceof Error ? e.message : String(e) } }, { status: 500 });
+    return NextResponse.json({ ok: false, error: { code: "server_error", message: safeMessage(e) } }, { status: 500 });
   }
 }

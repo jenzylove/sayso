@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/server/http";
 import { NextResponse } from "next/server";
 import { getOrder } from "@/lib/server/paj";
 import { logEvent } from "@/lib/db/repo";
@@ -11,6 +12,6 @@ export async function POST(req: Request) {
     await logEvent(null, "cashout_status", { order_id: o.id, status: o.status, fiat_amount: o.fiatAmount, signature: o.signature ?? null });
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 502 });
+    return NextResponse.json({ ok: false, error: safeMessage(e) }, { status: 502 });
   }
 }

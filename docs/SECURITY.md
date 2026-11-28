@@ -1,0 +1,60 @@
+# Sayso threat model and security review
+
+Reviewed Nov 28 2026 against the code in this repository and the live deployments. Each finding is either fixed (with how it was tested) or accepted and stated plainly.
+
+## What we protect
+
+1. Mum's money: USDC in her Squads v4 smart account (vault).
+2. The rule that only the amount she said reaches an agent her son approved, once per call.
+3. The agent's payout: USDC in his own wallet until it is cashed out to his bank.
+4. Secrets: the phone server key, Supabase secret key, ElevenLabs key, PAJ keys, the tool secret.
+
+## Who might attack
+
+| Actor | What they want |
+|---|---|
+| A dishonest POS agent | Take more than she asked for, or get paid twice |
+| Someone who stole the server key, or a fully compromised server | Drain her account |
+| A stranger on the internet | Spend our devnet funds, our voice credits, or our PAJ quota; read other people's data |
+| Someone who learned her PIN | Spend her money |
+| A fake agent | Get approved under a real agent's name |
+
+## Controls, and where they live
+
+| Control | Enforced by | Tested |
+|---|---|---|
+| Only the Sayso program's PDA can spend from her vault | Squads v4 spending limit (members = program PDA) | `program/tests`, live "drain the vault" attack refused with `NotAMember` |
+| Only son approved destinations | Squads spending limit destinations | live attacks "attacker address" and "unapproved agent" refused with `InvalidDestination` |
+| Daily cap | Squads spending limit period | `program/tests` (`SpendingLimitExceeded`) |
+| Per payment maximum, pause | `sayso` program guard (`AboveMaxPerCall`, `Paused`) | `program/tests`, live "over limit" attack |
+| One payment per call | `sayso` program creates an intent account per call id; a second pay fails | `program/tests`, live "replay" attack refused |
+| Only the named server key can ask the program to pay | `has_one = server` on the guard | `program/tests` (`NotGuardServer`) |
+| Only a voting member of her smart account can create its guard | `init_guard` reads the Squads member list | `program/tests` (`NotSmartAccountOwner`) |
+| The amount comes only from mum | Agent screen has no amount input; the voice model only calls tools; the server pays the stored quote; a new quote clears any earlier PIN | `web/scripts/voice-e2e.mjs` (agent refused to pay before an amount) |
+| PIN never goes through the voice model | Keypad posts to `/api/call/[id]/pin`; scrypt hash; 3 wrong tries lock payments (atomic counter in Postgres) | `web/lib/db/repo.test.ts`, live run |
+| Tool endpoints only callable by our ElevenLabs agent | `x-sayso-tool-secret` header, constant time compare | local test: missing or wrong secret returns 401 |
+| Database closed to the public | Row level security on every table with no policies; secret key used only on the server (`server-only`) | `web/supabase/migrations/0001_init.sql` |
+| No secrets in the repository | `.gitignore`; full history scanned before going public | scan on Nov 28: no key values in any commit |
+
+## Findings
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| 1 | Demo family creation, calls, attacks and agent registration could be called in a loop to drain the devnet funding wallet and voice credits | Medium | **Fixed.** Per caller and global hourly limits backed by Postgres; demo funder refuses below 0.15 SOL. Tested: the 9th call start from one caller is refused |
+| 2 | Cash out "prepare" had no rate limit, so anyone could create PAJ orders under our business account | Medium | **Fixed.** Rate limited per caller and overall. Orders alone move no money; the transfer needs the agent's own signature |
+| 3 | Unexpected server errors returned raw database or provider text to the browser | Low | **Fixed.** Callers see our own messages only; details go to server logs |
+| 4 | Tool secret compared with a plain string compare | Low | **Fixed.** Constant time compare of hashes |
+| 5 | Malformed call ids reached the database | Low | **Fixed.** Call ids are validated before any lookup |
+| 6 | The agent's page sent the signed cash out as `transaction` while the server read `tx` | Bug | **Fixed** on Nov 28; the server accepts both. Mainnet cash out then completed through PAJ |
+| 7 | A server holding the key can still pay approved agents up to the limits with made up call ids | Accepted | This is the designed worst case: bounded by the per payment maximum and the daily cap, only to approved agents, every payment on chain. The son can pause or swap the server key at any time |
+| 8 | Bank name lookup proves the bank account, not who holds the agent's wallet. Someone could register a real agent's bank account with their own wallet | Accepted | The son approves the agent mum actually uses, by the code shown at his stand. A payment to such a wallet still cannot exceed the limits |
+| 9 | Anyone with a family id can read that family's balance and agent names (`GET /api/family/[id]`) and can start a call on it | Accepted for the hackathon | Ids are random UUIDs. A call still needs her PIN to pay, and three wrong PINs lock payments. Next: sign in for the son's page |
+| 10 | Demo families keep the demo son's key on the server | Accepted, devnet only | A database check constraint refuses a stored son key on mainnet; mainnet approvals are signed by the son on his own machine (`web/scripts/mainnet-family.ts`) |
+| 11 | Each paid call leaves an intent account whose rent the server pays (about 0.0019 SOL) | Accepted | It is the receipt that blocks a second payment. A close instruction after a retention period is future work |
+| 12 | Approving a new agent replaces the Squads spending limit, which restarts that day's spend counter | Accepted | Only the son can do it, and it is one on chain transaction he signs |
+| 13 | The PAJ rate can move between mum's quote and the agent's cash out | Accepted | The agent cashes out his whole balance so it never fails; in the first mainnet run he received ₦12.20 less than the quote |
+| 14 | The agent can hand over less cash than he was paid | Accepted, out of scope | The call tells her the exact amount to count, and the payment is on record |
+
+## Not reviewed
+
+No external audit. The Anchor program is small (three instructions) and relies on Squads v4 for the cap and destination checks, which Squads has had audited; our own program has not been.

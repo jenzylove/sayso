@@ -81,6 +81,7 @@ flowchart LR
 - [PAJ off ramp spike](docs/spikes/paj-offramp.md): exact naira orders, name lookup, why agents get their own wallet.
 - [Real spoken call](docs/spikes/voice-e2e.md): ElevenLabs transcript, tool calls, payment.
 - [First real naira on mainnet](docs/spikes/mainnet-first-cashout.md): every transaction linked.
+- [Threat model and security review](docs/SECURITY.md): what is enforced where, every finding fixed or accepted.
 - Live refusals and drills: https://sayso-ten.vercel.app/proof
 
 ## Track by track

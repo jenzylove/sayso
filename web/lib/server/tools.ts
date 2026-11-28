@@ -17,6 +17,7 @@ export class ToolError extends Error {
 }
 
 async function loadCall(callId: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(callId ?? ""))) throw new ToolError("unknown_call", "This call is not known to Sayso.");
   const call = await getCall(callId);
   if (!call) throw new ToolError("unknown_call", "This call is not known to Sayso.");
   const family = await getFamilyChain(call.family_id);

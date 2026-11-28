@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/server/http";
 import { NextResponse } from "next/server";
 import { getCall } from "@/lib/server/store";
 import { getPayoutByCall } from "@/lib/db/repo";
@@ -19,6 +20,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ callId: string
       payout: p ? { status: p.status, txSig: p.tx_sig, explorerUrl: p.tx_sig ? explorerTx(p.tx_sig, getNetwork()) : null, error: p.error } : null,
     });
   } catch (e) {
-    return NextResponse.json({ ok: false, error: { code: "server_error", message: e instanceof Error ? e.message : String(e) } }, { status: 500 });
+    return NextResponse.json({ ok: false, error: { code: "server_error", message: safeMessage(e) } }, { status: 500 });
   }
 }
