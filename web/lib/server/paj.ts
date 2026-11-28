@@ -51,11 +51,12 @@ export async function resolveAccount(bankId: string, accountNumber: string) {
 export type OfframpOrder = { id: string; address: string; amount: number; fiatAmount: number; rate: number; fee: number };
 
 /** A PAJ order paying exact naira to a bank account; returns the one time Solana deposit address. */
-export async function createOfframpOrder(p: { bankId: string; accountNumber: string; fiatAmount: number; mint: string; webhookURL: string }) {
+export async function createOfframpOrder(p: { bankId: string; accountNumber: string; fiatAmount?: number; amount?: number; mint: string; webhookURL: string }) {
   return call<OfframpOrder>("/pub/offramp", {
     method: "POST",
     body: JSON.stringify({
-      bank: p.bankId, accountNumber: p.accountNumber, currency: "NGN", fiatAmount: p.fiatAmount,
+      bank: p.bankId, accountNumber: p.accountNumber, currency: "NGN",
+      ...(p.amount !== undefined ? { amount: p.amount } : { fiatAmount: p.fiatAmount }),
       mint: p.mint, chain: "SOLANA", webhookURL: p.webhookURL,
     }),
   });

@@ -33,15 +33,24 @@ function buildTransfer(agent: PublicKey, deposit: PublicKey, amount: bigint, blo
   return tx;
 }
 
-/** PAJ order for exact naira to the agent's own bank, and the transfer for the agent to sign. */
-export async function prepareCashout(code: string, nairaAmount: number) {
+/**
+ * Cash out everything in the agent's wallet: a PAJ order for his whole USDC balance (rounded down to
+ * cents), paid as naira to his own bank, and the transfer for him to sign. Sending the whole balance
+ * means a small rate move between mum's quote and the cash out can never make it fail.
+ */
+export async function prepareCashout(code: string) {
   const { agent, bankId, accountNumber } = await agentWithBank(code);
-  if (!(nairaAmount >= 100)) throw new ToolError("bad_amount", "Cash out at least 100 naira.");
+  const owner = new PublicKey(agent.payout_address);
+  const bal = await conn().getTokenAccountBalance(getAssociatedTokenAddressSync(MAINNET_USDC, owner)).catch(() => null);
+  const units = BigInt(bal?.value.amount ?? "0");
+  const cents = Number(units / 10_000n) / 100; // floor to 0.01 USDC
+  if (cents < 0.5) throw new ToolError("nothing_to_cash_out", "Nothing to cash out yet.");
   const base = process.env.SAYSO_PUBLIC_URL ?? "";
-  const order = await createOfframpOrder({ bankId, accountNumber, fiatAmount: Math.floor(nairaAmount), mint: MAINNET_USDC.toBase58(), webhookURL: `${base}/api/paj/webhook` });
+  const order = await createOfframpOrder({ bankId, accountNumber, amount: cents, mint: MAINNET_USDC.toBase58(), webhookURL: `${base}/api/paj/webhook` });
   const amount = BigInt(Math.round(order.amount * 1e6));
+  if (amount > units) throw new ToolError("order_too_big", "PAJ asked for more than the wallet holds.");
   const { blockhash } = await conn().getLatestBlockhash("confirmed");
-  const tx = buildTransfer(new PublicKey(agent.payout_address), new PublicKey(order.address), amount, blockhash);
+  const tx = buildTransfer(owner, new PublicKey(order.address), amount, blockhash);
   return {
     orderId: order.id, depositAddress: order.address, usdc: amount.toString(), naira: String(order.fiatAmount), rate: order.rate,
     tx: tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64"),
@@ -69,6 +78,6 @@ export async function submitCashout(code: string, orderId: string, signedTxB64: 
   tx.partialSign(serverKey());
   const sig = await conn().sendRawTransaction(tx.serialize(), { skipPreflight: false });
   await conn().confirmTransaction(sig, "confirmed");
-  await logEvent(null, "cashout", { agent_code: agent.code, order_id: orderId, tx_sig: sig, usdc: String(Math.round(order.amount * 1e6)), status: "sent" });
+  await logEvent(null, "cashout", { agent_code: agent.code, order_id: orderId, tx_sig: sig, usdc: String(Math.round(order.amount * 1e6)), naira: (order as { fiatAmount?: number }).fiatAmount ?? null, status: "sent" });
   return { txSig: sig, explorerUrl: explorerTx(sig, "mainnet"), orderId };
 }

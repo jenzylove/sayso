@@ -455,8 +455,8 @@ export interface CashoutPrepared {
   usdc?: bigint;
 }
 
-export function prepareCashout(code: string, nairaAmount: bigint): Promise<Result<CashoutPrepared>> {
-  return post(`/api/agent/${encodeURIComponent(code)}/cashout/prepare`, { nairaAmount: nairaAmount.toString() }).then((r) =>
+export function prepareCashout(code: string): Promise<Result<CashoutPrepared>> {
+  return post(`/api/agent/${encodeURIComponent(code)}/cashout/prepare`, {}).then((r) =>
     map(r, (d) => ({
       transaction: reqStr(d, "transaction", "tx"),
       orderId: reqStr(d, "orderId", "order_id", "reference"),

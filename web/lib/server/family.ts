@@ -3,6 +3,7 @@ import { Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransacti
 import bs58 from "bs58";
 import { createFamilyAccount, approveAgents } from "@/lib/solana/setup";
 import { mintTestUsdc } from "@/lib/solana/testMint";
+import { getNetwork } from "@/lib/solana/constants";
 import { hashPin, isValidPin } from "@/lib/core/pin";
 import { createFamily, getAgentByCode, requestAgent, markAgentApproved, logEvent } from "@/lib/db/repo";
 import { db } from "@/lib/db/client";
@@ -18,6 +19,7 @@ const DEMO_START_BALANCE = 100_000_000n; // 100 test USDC
 /** Devnet only. A visitor becomes the son: a real Squads smart account, guard and spending limit, funded with test USDC. */
 export async function createDemoFamily(p: { mumName?: string; sonName?: string; pin: string }) {
   if (!isValidPin(p.pin)) throw new ToolError("bad_pin", "Choose a PIN of 4 to 6 digits.");
+  if (getNetwork() !== "devnet") throw new ToolError("devnet_only", "Demo accounts are created on the test network only.");
   const c = conn();
   const demoAgent = await getAgentByCode(DEMO_AGENT_CODE, "devnet");
   if (!demoAgent) throw new ToolError("no_demo_agent", "The demo agent is not set up yet.");

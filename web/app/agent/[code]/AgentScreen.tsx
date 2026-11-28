@@ -214,12 +214,16 @@ function signWithLocalKey(txB64: string, kp: Keypair): string {
   }
 }
 
+/**
+ * Automatic cash out. While this page is open on the phone that holds his wallet key, any money that
+ * lands is sent, all of it, to his own bank through PAJ. He presses nothing.
+ */
 function Cashout({ profile }: { profile: AgentProfile }) {
   const [kp, setKp] = useState<Keypair | null>(null);
-  const [amount, setAmount] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<ApiError | null>(null);
-  const [done, setDone] = useState<{ txSig: string; explorerUrl?: string } | null>(null);
+  const [last, setLast] = useState<{ txSig: string; explorerUrl?: string; naira?: bigint } | null>(null);
+  const busy = useRef(false);
 
   useEffect(() => {
     const raw = readLocal(AGENT_KEY);
@@ -230,76 +234,72 @@ function Cashout({ profile }: { profile: AgentProfile }) {
   }, []);
 
   const ownsKey = kp && profile.payoutAddress ? kp.publicKey.toBase58() === profile.payoutAddress : false;
+  const live = profile.network !== "devnet" && !!kp && ownsKey;
 
-  async function go() {
-    if (!kp || !/^\d+$/.test(amount)) return;
-    setBusy(true);
-    setError(null);
-    const prep = await prepareCashout(profile.code, BigInt(amount));
-    if (!prep.ok) {
-      setBusy(false);
-      setError(prep.error);
-      return;
+  useEffect(() => {
+    if (!live || !kp) return;
+    let stop = false;
+    async function tick() {
+      if (busy.current || stop || !kp) return;
+      busy.current = true;
+      const prep = await prepareCashout(profile.code);
+      if (!prep.ok) {
+        busy.current = false;
+        if (prep.error.code !== "nothing_to_cash_out") setError(prep.error);
+        return;
+      }
+      setError(null);
+      setState("sending");
+      let signed: string;
+      try {
+        signed = signWithLocalKey(prep.data.transaction, kp);
+      } catch (e) {
+        busy.current = false;
+        setState("idle");
+        setError({ code: "sign", message: `This phone could not sign the cash out: ${(e as Error).message}` });
+        return;
+      }
+      const sub = await submitCashout(profile.code, prep.data.orderId, signed);
+      busy.current = false;
+      if (!sub.ok) {
+        setState("idle");
+        setError(sub.error);
+      } else {
+        setState("sent");
+        setLast({ ...sub.data, naira: prep.data.nairaAmount });
+      }
     }
-    let signed: string;
-    try {
-      signed = signWithLocalKey(prep.data.transaction, kp);
-    } catch (e) {
-      setBusy(false);
-      setError({ code: "sign", message: `This phone could not sign the cash out: ${(e as Error).message}` });
-      return;
-    }
-    const sub = await submitCashout(profile.code, prep.data.orderId, signed);
-    setBusy(false);
-    if (!sub.ok) setError(sub.error);
-    else setDone(sub.data);
-  }
+    tick();
+    const id = setInterval(tick, 15000);
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+  }, [live, kp, profile.code]);
 
+  const bank = `${profile.bankName ?? "your bank"}${profile.maskedAccount ? ` ${profile.maskedAccount}` : ""}`;
   return (
-    <div className="mt-12 border-t-2 border-ink pt-6">
-      <h2 className="font-display text-3xl">Cash out to your bank</h2>
+    <div className="mt-12 border-t border-rule pt-6">
+      <h2 className="font-display text-2xl">Naira to your bank</h2>
       {profile.network === "devnet" ? (
-        <p className="mt-3 rounded-lg bg-sun/25 px-4 py-3 font-semibold text-ink">
-          Test network: no naira moves. On the real network this sends the exact naira to {profile.bankName ?? "your bank"}
-          {profile.maskedAccount ? ` ${profile.maskedAccount}` : ""}.
-        </p>
+        <p className="mt-3 text-ink-soft">Test network: no naira moves. On the real network, every payment is sent to {bank} automatically.</p>
       ) : !kp ? (
-        <p className="mt-3 text-ink-soft">This phone does not hold your wallet key, so it cannot cash out. Open this page on the phone you registered with.</p>
+        <p className="mt-3 text-ink-soft">Open this page on the phone you registered with, so payments can go to your bank automatically.</p>
       ) : !ownsKey ? (
-        <p className="mt-3 text-ink-soft">
-          The wallet key on this phone ({shortAddr(kp.publicKey.toBase58())}) is not the one registered for {profile.code}. Open this page on the phone you registered with.
-        </p>
-      ) : done ? (
-        <div className="mt-3 space-y-2">
-          <p className="font-semibold text-leaf">Sent. Your bank should show the naira shortly.</p>
-          <ExplorerLink href={done.explorerUrl}>See the transfer</ExplorerLink>
+        <p className="mt-3 text-ink-soft">This phone holds a different wallet ({shortAddr(kp.publicKey.toBase58())}). Open this page on the phone you registered with.</p>
+      ) : state === "sending" ? (
+        <p className="mt-3 flex items-center gap-2 font-semibold"><Spinner /> Sending to {bank}…</p>
+      ) : state === "sent" && last ? (
+        <div className="mt-3 space-y-1">
+          <p className="font-semibold text-leaf">{last.naira ? `₦${last.naira.toLocaleString()} sent` : "Sent"} to {bank}. Watch for your bank alert.</p>
+          <ExplorerLink href={last.explorerUrl}>See the transfer</ExplorerLink>
         </div>
       ) : (
-        <form
-          className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end"
-          onSubmit={(e) => {
-            e.preventDefault();
-            go();
-          }}
-        >
-          <label className="block flex-1">
-            <span className="eyebrow">Naira to send to {profile.bankName ?? "your bank"}</span>
-            <input className="field mono-num mt-1" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder="Amount in naira" />
-          </label>
-          <button type="submit" className="btn btn-ink" disabled={busy || !amount}>
-            {busy ? (
-              <>
-                <Spinner /> Sending
-              </>
-            ) : (
-              "Cash out"
-            )}
-          </button>
-        </form>
+        <p className="mt-3 text-ink-soft">Every payment goes to {bank} automatically while this page is open.</p>
       )}
       {error && (
         <div className="mt-3">
-          <ErrorLine error={error} what="Cash out did not go through" />
+          <ErrorLine error={error} what="Sending to your bank did not go through" />
         </div>
       )}
     </div>
