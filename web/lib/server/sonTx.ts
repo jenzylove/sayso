@@ -50,7 +50,9 @@ function sameInstructions(a: TransactionInstruction[], b: TransactionInstruction
   return a.length === b.length && a.every((ix, i) => {
     const e = b[i];
     return ix.programId.equals(e.programId) && ix.data.equals(e.data) && ix.keys.length === e.keys.length &&
-      ix.keys.every((k, j) => k.pubkey.equals(e.keys[j].pubkey) && k.isSigner === e.keys[j].isSigner && k.isWritable === e.keys[j].isWritable);
+      // Signer and writable flags are merged across instructions when a transaction is serialized,
+      // so compare what decides the effect: program, data, and every account in order.
+      ix.keys.every((k, j) => k.pubkey.equals(e.keys[j].pubkey));
   });
 }
 

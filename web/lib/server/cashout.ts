@@ -69,7 +69,7 @@ export async function submitCashout(code: string, orderId: string, signedTxB64: 
   const same = tx.instructions.length === expected.instructions.length && tx.instructions.every((ix, i) => {
     const e = expected.instructions[i];
     return ix.programId.equals(e.programId) && ix.data.equals(e.data) && ix.keys.length === e.keys.length &&
-      ix.keys.every((k, j) => k.pubkey.equals(e.keys[j].pubkey) && k.isSigner === e.keys[j].isSigner && k.isWritable === e.keys[j].isWritable);
+      ix.keys.every((k, j) => k.pubkey.equals(e.keys[j].pubkey));
   });
   if (!same || !tx.feePayer?.equals(serverKey().publicKey)) throw new ToolError("tx_mismatch", "This is not the cash out transaction Sayso prepared.");
   decodeTransferCheckedInstruction(tx.instructions[2], TOKEN_PROGRAM_ID); // throws if malformed
