@@ -6,7 +6,8 @@ const env = Object.fromEntries(
   fs.readFileSync("../.env", "utf8").split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.split("=")[0], l.slice(l.indexOf("=") + 1)]),
 );
 const KEY = env.ELEVENLABS_API_KEY;
-const BASE = env.SAYSO_PUBLIC_URL;
+// BASE and AGENT_ID env overrides let one script manage the devnet and the mainnet agents.
+const BASE = process.env.BASE ?? env.SAYSO_PUBLIC_URL;
 const SECRET = env.SAYSO_TOOL_SECRET;
 const VOICE = env.ELEVENLABS_VOICE_ID;
 const LLM = process.env.LLM ?? "claude-haiku-4-5";
@@ -61,7 +62,7 @@ const tools = [
 ];
 
 const body = {
-  name: "Sayso",
+  name: process.env.AGENT_NAME ?? "Sayso",
   conversation_config: {
     agent: {
       first_message: "Hello Mama, it's {{son_name}}'s Sayso line. How much cash do you want, and what is the agent's Sayso code?",
@@ -76,7 +77,7 @@ const body = {
 };
 
 async function main() {
-  const existing = env.ELEVENLABS_AGENT_ID;
+  const existing = process.env.NEW_AGENT ? undefined : (process.env.AGENT_ID ?? env.ELEVENLABS_AGENT_ID);
   const url = existing ? `https://api.elevenlabs.io/v1/convai/agents/${existing}` : "https://api.elevenlabs.io/v1/convai/agents/create";
   const res = await fetch(url, { method: existing ? "PATCH" : "POST", headers: { "xi-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const out = (await res.json()) as { agent_id?: string; detail?: unknown };
