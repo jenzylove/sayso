@@ -8,9 +8,9 @@ import { PROGRAM_ID } from "@/lib/site";
 
 const STEPS = [
   { who: "Her son, abroad", title: "Sends money and sets the rules", body: "He tops up an account kept for his mum on Solana. Only he decides which POS agents she can pay and how much a day.", tech: "Solana · Squads" },
-  { who: "Mum, at the POS", title: "Calls Sayso and says the amount", body: "\"I want twenty thousand, the code is MUSA.\" A voice reads back the agent's real bank name and the exact amount. She types her PIN.", tech: "ElevenLabs voice" },
+  { who: "Mum, at the POS", title: "Calls Sayso and says the amount", body: "No card handed over, no PIN told to anyone. She says \"I want twenty thousand, the code is MUSA.\" A voice reads back the agent's real bank name and the exact amount. She types her PIN on her own keypad.", tech: "ElevenLabs voice" },
   { who: "Solana", title: "Pays only what she said", body: "The Sayso program pays only an agent her son approved, only under his limit, and only once per call. Nobody types an amount.", tech: "Sayso program" },
-  { who: "The POS agent", title: "Sees PAID, counts out her cash", body: "His phone shows PAID with the exact amount in seconds. Later he cashes out to his own bank account in naira.", tech: "PAJ cash out" },
+  { who: "The POS agent", title: "Sees PAID, counts out her cash", body: "His phone shows PAID with the exact amount in seconds, final on Solana: no fake alert, no reversal. Then it goes to his own bank account in naira by itself.", tech: "PAJ cash out" },
 ];
 
 const RULES = [
@@ -32,7 +32,10 @@ const FAQ = [
   { q: "What if the Sayso server is hacked?", a: "The server key has no power over her account. It can only ask the Sayso program to pay approved agents, under the limits, once per call. Everything else is refused by Solana. Try it on the demo page with the real server key." },
   { q: "Can the agent change the amount?", a: "No. His screen has no box for an amount. The amount comes only from what mum said, confirmed with her PIN." },
   { q: "What if someone learns her PIN?", a: "They can spend at most the daily limit, and only at agents her son approved. Three wrong PINs stop payments until her son unlocks them." },
-  { q: "Does she need a smartphone?", a: "No. Sayso is a phone call. Any phone that can dial a number works." },
+  { q: "What if the agent hands her less cash?", a: "Sayso cannot stop that, and we do not pretend it can. But it is no longer hidden: the call tells her the exact amount to count, it happens in her hand in front of people, and the payment is on record for her son to dispute. Keying a bigger amount on a screen she cannot see is no longer possible." },
+  { q: "Why would the agent sign up?", a: "The most common scam against POS agents is the fake credit alert and the reversal. A Sayso payment is final on Solana before he hands over cash, so it cannot be faked or reversed. Registering takes him two minutes, once." },
+  { q: "Why not just use her bank app?", a: "If she can use her bank app comfortably, she does not need Sayso. Sayso is for people who cannot, which is why they hand their card and PIN to strangers today." },
+  { q: "Is there a phone number?", a: "Not yet. Today the call runs in the browser, on the demo page and on her own call page. A real phone number is next." },
   { q: "Is this live?", a: "Yes. The demo runs on Solana devnet with test money, so anyone can try it free. The same program is on Solana mainnet for real naira cash outs, shown on the proof page as they happen." },
 ];
 
@@ -58,11 +61,11 @@ export default function Home() {
               it.
             </h1>
             <p className="mt-8 max-w-md text-[1.2rem] leading-relaxed text-ink-soft">
-              Mum calls Sayso at any POS stand and says the amount. The agent is paid exactly that, from the money her son sends.
+              No card. No PIN. No screen. Mum calls Sayso at a POS stand and says the amount. The agent is paid exactly that, from the money her son sends, before he hands her the cash.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-7">
-              <Link href="/demo" className="btn btn-palm">Try the demo</Link>
-              <a href="#how" className="font-semibold underline decoration-2 underline-offset-[7px]">How it works</a>
+              <Link href="/demo" className="btn btn-palm">Call as mum</Link>
+              <Link href="/demo#hack" className="font-semibold underline decoration-2 underline-offset-[7px]">Try to steal her money</Link>
             </div>
           </div>
           <HeroCall />
@@ -73,9 +76,9 @@ export default function Home() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
             </span>
             <p className="leading-snug text-ink-soft">
-              Her son&apos;s rules are enforced on Solana.
+              Try it now: no wallet, test money, about a minute.
               <br />
-              <Link href="/demo#hack" className="font-semibold text-ink underline underline-offset-4">Try to steal the money</Link>
+              <span className="font-semibold text-ink">Her son&apos;s rules are enforced on Solana.</span>
             </p>
           </div>
           <p className="font-semibold">Solana <span className="text-ink-faint">/</span> ElevenLabs <span className="text-ink-faint">/</span> PAJ</p>
@@ -84,20 +87,20 @@ export default function Home() {
 
       {/* 01 THE MOMENT */}
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
-        <InView className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <InView className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
           <div className="up">
             <Kicker n="01" label="The moment" />
-            <h2 className="mt-4 font-display text-4xl leading-[1.08] sm:text-5xl">At the POS stand, the agent holds the screen.</h2>
+            <h2 className="mt-4 font-display text-4xl leading-[1.08] sm:text-5xl">She hands a stranger her card and her PIN.</h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">
-              She asks for ₦20,000. He keys ₦25,000. She only sees the cash in her hand, and the bank alert comes later, if she can read it at all.
+              In Nigeria most cash comes from a POS agent: a person with a card machine at a street stand. Mum gives him her bank card, tells him her PIN, and asks for ₦20,000. He keys ₦25,000 on a screen she cannot see. The bank alert comes later, if she can read it at all.
             </p>
-            <dl className="mt-10 grid max-w-md grid-cols-2 gap-6">
+            <dl className="mt-10 grid max-w-md grid-cols-2 gap-8">
               <div>
-                <dt className="font-display text-4xl">₦52.26B</dt>
+                <dt className="font-display text-3xl">₦52.26B</dt>
                 <dd className="mt-1 text-sm text-ink-soft">lost to fraud in Nigeria in 2024, up from ₦17.67B. <span className="text-ink-faint">NIBSS</span></dd>
               </div>
               <div>
-                <dt className="font-display text-4xl">26.37%</dt>
+                <dt className="font-display text-3xl">26.37%</dt>
                 <dd className="mt-1 text-sm text-ink-soft">of fraud incidents happened on POS channels. <span className="text-ink-faint">NIBSS fraud index</span></dd>
               </div>
             </dl>
