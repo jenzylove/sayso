@@ -22,8 +22,9 @@ export async function createDemoFamily(p: { mumName?: string; sonName?: string; 
   const demoAgent = await getAgentByCode(DEMO_AGENT_CODE, "devnet");
   if (!demoAgent) throw new ToolError("no_demo_agent", "The demo agent is not set up yet.");
 
-  const son = Keypair.generate();
   const funder = funderKey();
+  if ((await c.getBalance(funder.publicKey)) < 0.15 * LAMPORTS_PER_SOL) throw new ToolError("demo_out_of_fuel", "The demo has run out of test SOL for new accounts. Please try again later.");
+  const son = Keypair.generate();
   await sendAndConfirmTransaction(c, new Transaction().add(
     SystemProgram.transfer({ fromPubkey: funder.publicKey, toPubkey: son.publicKey, lamports: Math.round(0.03 * LAMPORTS_PER_SOL) }),
   ), [funder], { commitment: "confirmed" });

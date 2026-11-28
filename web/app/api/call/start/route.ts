@@ -5,9 +5,11 @@ import { startCall } from "@/lib/db/repo";
 import { getFamilyChain } from "@/lib/server/store";
 import { conversationToken } from "@/lib/server/voice";
 import { elevenAgentId } from "@/lib/server/env";
+import { limit } from "@/lib/server/limit";
 export const runtime = "nodejs";
 
-export const POST = handler<{ familyId: string; channel?: "web" }>(async (b) => {
+export const POST = handler<{ familyId: string; channel?: "web" }>(async (b, req) => {
+  await limit(req, "call", 8, 60);
   const family = await getFamilyChain(String(b.familyId ?? ""));
   if (!family) throw new ToolError("unknown_family", "No family with that id.");
   const callId = newCallId();

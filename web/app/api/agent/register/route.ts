@@ -5,11 +5,13 @@ import { resolveAccount, banks } from "@/lib/server/paj";
 import { upsertAgent, getAgentByCode } from "@/lib/db/repo";
 import { db } from "@/lib/db/client";
 import { getNetwork } from "@/lib/solana/constants";
+import { limit } from "@/lib/server/limit";
 export const runtime = "nodejs";
 
 type Body = { bankId: string; accountNumber: string; payoutAddress: string; displayName: string; feeNaira?: number; confirmOnly?: boolean };
 
-export const POST = handler<Body>(async (b) => {
+export const POST = handler<Body>(async (b, req) => {
+  await limit(req, "agent", 20, 200);
   const acct = String(b.accountNumber ?? "").replace(/\D/g, "");
   if (acct.length !== 10) throw new ToolError("bad_account", "Account numbers have 10 digits.");
   const bank = (await banks()).find((x) => x.id === b.bankId);
