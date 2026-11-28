@@ -10,6 +10,6 @@ Date: Nov 28 2026. Site https://sayso-mainnet.vercel.app. Program `31xNBgzUhVJJs
 | PIN | Keypad PIN accepted |
 | Pay | `sayso::pay` through Squads, about 10 s from quote to confirmed ([tx](https://explorer.solana.com/tx/4Qjbx4x1spHwELJkC4VpjMW4pWLeyKs8fBbMGoiJYxcpoWBDpdywmWxQJrH6F9cGYYVWeCVBDfxC7XPnPmZ8AmPB)) |
 | Cash out | Agent wallet's whole balance (0.76 USDC) to a PAJ order, signed by the agent key, fee paid by the server, 9.6 s ([tx](https://explorer.solana.com/tx/4sec59var8rGYgcpKowfbVK59BDWKbmUHL58cAM5HAL2dUyQcfzWywM3P9zNz9QXebKW2pCnwqn4dkvTM8BSuNZg)) |
-| Naira | PAJ order `6b0ac1fb615f076db6cb2c16` status COMPLETED, ₦1,087.80 to the agent's OPay account |
+| Naira | PAJ order `6b0ac1fb615f076db6cb2c16` status COMPLETED, ₦1,087.80 to the agent's OPay account; bank alert received about 13:00 Lagos, about 2 minutes after the cash out was sent at 12:58:43 (reported by the account owner) |
 
 Run through the HTTP tools (no voice) to save voice credits; the voice path is proven separately in `voice-e2e.md`.
