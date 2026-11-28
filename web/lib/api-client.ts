@@ -568,3 +568,22 @@ export function getCashouts(): Promise<Result<Cashout[]>> {
     ),
   );
 }
+
+// ---------- son's own wallet (mainnet) ----------
+
+export type SonAction = { kind: "approve"; agentCode: string } | { kind: "pause"; paused: boolean };
+
+/** Builds the transaction on the server, asks the son's wallet to sign it, then submits it. */
+export async function signedBySon(familyId: string, action: SonAction, sign: (txB64: string, signer: string) => Promise<string>): Promise<Result<{ txSig?: string; explorerUrl?: string }>> {
+  const prep = await post(`/api/family/${encodeURIComponent(familyId)}/son-tx/prepare`, action, sonHeaders(familyId));
+  if (!prep.ok) return prep;
+  let signed: string;
+  try {
+    signed = await sign(String(prep.data.tx), String(prep.data.sonWallet));
+  } catch (e) {
+    return { ok: false, error: { code: "wallet", message: (e as Error).message } };
+  }
+  const sub = await post(`/api/family/${encodeURIComponent(familyId)}/son-tx/submit`, { ...action, createKey: prep.data.createKey, tx: signed }, sonHeaders(familyId));
+  if (!sub.ok) return sub;
+  return { ok: true, data: { txSig: str(sub.data, "txSig"), explorerUrl: str(sub.data, "explorerUrl") } };
+}

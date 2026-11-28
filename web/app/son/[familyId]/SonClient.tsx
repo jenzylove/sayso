@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { approveAgent, explorerAddress, getFamily, setPaused, type AgentSummary, type ApiError, type FamilyView } from "@/lib/api-client";
+import { approveAgent, explorerAddress, getFamily, setPaused, signedBySon, type AgentSummary, type ApiError, type FamilyView } from "@/lib/api-client";
 import { formatNaira, formatUsdc } from "@/lib/core/format";
 import { usePoll } from "@/lib/usePoll";
 import { saveTokens, shortAddr } from "@/lib/site";
+import { signWithWallet } from "@/lib/wallet";
 import { EmptyLine, ErrorLine, ExplorerLink, Spinner } from "@/components/Notice";
 
 export function SonClient({ familyId }: { familyId: string }) {
@@ -31,11 +32,13 @@ export function SonClient({ familyId }: { familyId: string }) {
   async function approve(agentCode: string) {
     setBusy(`approve:${agentCode}`);
     setActionError(null);
-    const r = await approveAgent(familyId, agentCode.trim().toUpperCase());
+    const code = agentCode.trim().toUpperCase();
+    // Mainnet: the son signs with his own wallet. Devnet demo: the demo son signs on the server.
+    const r = view?.network === "mainnet" ? await signedBySon(familyId, { kind: "approve", agentCode: code }, signWithWallet) : await approveAgent(familyId, code);
     setBusy(null);
     if (!r.ok) setActionError(r.error);
     else {
-      setLastTx({ label: `Agent ${agentCode.toUpperCase()} sent for approval on Solana`, url: r.data.explorerUrl });
+      setLastTx({ label: `Agent ${agentCode.toUpperCase()} approved on Solana`, url: r.data.explorerUrl });
       setCode("");
       load();
     }
@@ -46,11 +49,11 @@ export function SonClient({ familyId }: { familyId: string }) {
     const next = !view.paused;
     setBusy("pause");
     setActionError(null);
-    const r = await setPaused(familyId, next);
+    const r = view.network === "mainnet" ? await signedBySon(familyId, { kind: "pause", paused: next }, signWithWallet) : await setPaused(familyId, next);
     setBusy(null);
     if (!r.ok) setActionError(r.error);
     else {
-      setLastTx({ label: r.data.paused ? "Payments paused on Solana" : "Payments back on", url: r.data.explorerUrl });
+      setLastTx({ label: next ? "Payments paused on Solana" : "Payments back on", url: r.data.explorerUrl });
       load();
     }
   }
