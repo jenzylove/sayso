@@ -2,11 +2,11 @@
 
 Ticked only from the live app, never from intent.
 
-- [ ] Ships on Solana with a program address (devnet or mainnet)
-- [ ] Public open source repository at submission
-- [ ] Live link
+- [x] Ships on Solana with a program address: `31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a` on devnet and mainnet (checked Nov 28)
+- [x] Public open source repository: https://github.com/jenzylove/sayso (public since Nov 28, MIT)
+- [x] Live link: https://sayso-ten.vercel.app (devnet demo) and https://sayso-mainnet.vercel.app (checked Nov 28)
 - [ ] Demo video under 3 minutes
-- [ ] README: built before vs during the hackathon
+- [x] README: everything built during the hackathon, with the build log
 - [ ] Form: name, one liner, category, contract address, hub, description, images, video, repo, live link, team
 - [ ] ElevenLabs track requirements (read on dashboard once accepted)
 - [ ] Nigeria local track requirements (read on dashboard once accepted)
