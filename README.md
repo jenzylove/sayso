@@ -69,7 +69,8 @@ flowchart LR
 | Squads v4 account, spending limit, son approval of new agents | Live on devnet and mainnet |
 | Voice call (ElevenLabs agent with server tools, Claude Haiku) | Live in the browser on both sites; a real spoken call paid end to end ([proof](docs/spikes/voice-e2e.md)) |
 | Real naira | One mainnet run so far: paid in about 10 s, PAJ order COMPLETED, ₦1,087.80 in an OPay account about 2 minutes after the cash out ([proof](docs/spikes/mainnet-first-cashout.md)) |
-| Agent registration with the bank's registered name | Live, through PAJ's account lookup |
+| Agent registration with the bank's registered name | Live, through PAJ's account lookup; on mainnet a penny check (a random ₦101 to ₦199 he must type back) proves he controls the account |
+| Son's own wallet | Live on mainnet: approve a new agent or pause payments, signed in Phantom or Solflare and checked by the server before sending |
 | Automatic cash out to the agent's bank | Live on mainnet, signed by the agent's own key in his browser |
 | Phone number or short code | Not built. The call runs in the browser today |
 | Languages other than English, son's cloned voice, outbound "money arrived" call | Not built |
