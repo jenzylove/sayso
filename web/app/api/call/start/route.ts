@@ -10,7 +10,7 @@ import { limit } from "@/lib/server/limit";
 export const runtime = "nodejs";
 
 export const POST = handler<{ callToken: string; channel?: "web" }>(async (b, req) => {
-  await limit(req, "call", 8, 60);
+  await limit(req, "call", 20, 200);
   const family = await getFamilyChain(await familyIdForCallToken(String(b.callToken ?? "")));
   if (!family) throw new ToolError("unknown_family", "No family with that id.");
   const callId = newCallId();

@@ -61,7 +61,7 @@ export default function Home() {
               it.
             </h1>
             <p className="mt-8 max-w-md text-[1.2rem] leading-relaxed text-ink-soft">
-              No card. No PIN. No screen. Mum calls Sayso at a POS stand and says the amount. The agent is paid exactly that, from the money her son sends, before he hands her the cash.
+              No card handed over. No PIN said out loud. No screen to read. Mum calls Sayso at a POS stand and says the amount. The agent is paid exactly that, from the money her son sends, before he hands her the cash.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-7">
               <Link href="/demo" className="btn btn-palm">Call as mum</Link>

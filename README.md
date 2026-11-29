@@ -1,6 +1,6 @@
 # Sayso
 
-**No card. No PIN. No screen. Mum says the amount on a phone call, the cash agent is paid exactly that, and nobody can change it: not the agent, and not even our own server.**
+**No card handed over. No PIN said out loud. No screen to read. Mum says the amount on a call, and the cash agent is paid exactly that. The agent cannot change it, and our own server can only pay agents her son approved, inside his limits, once per call.**
 
 [![Solana mainnet](https://img.shields.io/badge/Solana-mainnet%20%2B%20devnet-14F195?logo=solana&logoColor=white)](https://explorer.solana.com/address/31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a)
 [![Squads v4](https://img.shields.io/badge/Squads-v4%20spending%20limits-111114)](https://squads.so)
@@ -27,7 +27,7 @@ Her son abroad keeps money for her on Solana. At the POS stand she calls Sayso a
 > **Mum:** "I want twenty thousand. The code is MUSA."
 > **Sayso:** "Twenty thousand naira cash, plus two hundred agent fee, to Musa Ibrahim, Moniepoint. Type your PIN."
 
-She types her PIN on her own keypad. The agent's phone shows **PAID ₦20,200** in seconds, final on Solana, and the naira goes to his bank account by itself. She never hands over a card, never tells anyone her PIN, and never needs to see a screen.
+She types her PIN on her own keypad. The agent's phone shows **PAID ₦20,000** in seconds, final on Solana, and the naira goes to his bank account by itself. She never hands over a card, never tells anyone her PIN, and never needs to see a screen.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ flowchart LR
 | The amount comes only from what mum said | The agent's screen has no amount box; the voice model never decides, code checks the quote and the PIN |
 | Our own server cannot steal | The server key is not a Squads member; the only spender is the Sayso program's PDA |
 
-**Try to break it yourself:** the demo page hands you the real server key. Five attacks are sent to Solana and each is refused on chain, with a link: send to an attacker, take more than the son allows, replay a paid call, pay an unapproved agent, drain the vault.
+**Try to break it yourself:** on the demo page, five attacks are signed with our real server key. Five attacks are sent to Solana and each is refused on chain, with a link: send to an attacker, take more than the son allows, replay a paid call, pay an unapproved agent, drain the vault.
 
 ## Judge fast path (about one minute, no wallet)
 
