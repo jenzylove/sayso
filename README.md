@@ -107,7 +107,7 @@ The rules that protect her live in her own account, where neither Sayso nor the 
 
 ## How it is built
 
-- `program/` Anchor 1.2 program `sayso`: `init_guard`, `update_guard`, `pay`. 11 tests run against the real Squads v4 program cloned from devnet (`program/tests/sayso.test.ts`).
+- `program/` Anchor 1.2 program `sayso`: `init_guard`, `update_guard`, `pay`, `close_intent`, plus its own daily total against the son's cap. 14 tests run against the real Squads v4 program cloned from devnet (`program/tests/sayso.test.ts`).
 - `web/` Next.js 15 app and API: voice tools, keypad PIN (scrypt, three wrong tries lock), quote at PAJ's live rate, pay, agent registration, automatic cash out, rate limits on everything that spends money. 39 unit tests (`npm test`).
 - `web/supabase/migrations/` Postgres schema with row level security.
 - `docs/` PRD, plan, spec, spikes and build log.
