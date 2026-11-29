@@ -6,10 +6,20 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 
 
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "https://sayso-ten.vercel.app";
+const TITLE = "Sayso: cash, just say it";
+const DESC =
+  "Mum says the cash amount on a call; the POS agent is paid exactly that on Solana. No card handed over, no PIN said out loud, no screen to read.";
+
 export const metadata: Metadata = {
-  title: "Sayso: she says the amount, the agent gets exactly that",
-  description:
-    "At a POS, mum calls a number and says the amount. The agent gets exactly that, and nobody else can type it. Her money sits on Solana in an account her son owns.",
+  metadataBase: new URL(SITE),
+  title: TITLE,
+  description: DESC,
+  applicationName: "Sayso",
+  openGraph: { type: "website", siteName: "Sayso", title: TITLE, description: DESC, url: "/" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESC },
 };
 
 export const viewport: Viewport = {
