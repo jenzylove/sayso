@@ -74,8 +74,8 @@ flowchart LR
 | Agent registration with the bank's registered name | Live, through PAJ's account lookup; on mainnet a penny check (a random ₦101 to ₦199 he must type back) proves he controls the account |
 | Son's own wallet | Live on mainnet: approve a new agent or pause payments, signed in Phantom or Solflare and checked by the server before sending |
 | Automatic cash out to the agent's bank | Live on mainnet, signed by the agent's own key in his browser |
-| Phone number or short code | Not built. The call runs in the browser today |
-| Languages other than English, son's cloned voice, outbound "money arrived" call | Not built |
+| Phone number or short code | Next: the same ElevenLabs agent on a phone line. Today mum calls from the link her son sends her |
+| Yoruba, Hausa and Pidgin, the son's own voice, a "money arrived" call back | Next, on the same agent and tools |
 
 ## Proof
 

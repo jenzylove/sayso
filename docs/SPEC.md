@@ -11,7 +11,7 @@ web/                Next.js (App Router, TypeScript, strict). Deployed to Vercel
   lib/core/         Pure functions, no network: quote math, PIN hashing, call ids, formatting.
   lib/db/           Supabase data layer (server side, service key).
   supabase/migrations/  SQL migrations.
-  app/api/tools/*   ElevenLabs server tool webhooks (later phase).
+  app/api/tools/*   ElevenLabs server tool webhooks.
   scripts/          One off scripts (devnet setup, demo seed).
 ```
 
@@ -69,7 +69,7 @@ Tables (all with `id uuid primary key default gen_random_uuid()` and `created_at
 
 ## Live URLs
 
-- Production: https://sayso-ten.vercel.app (later `sayso.jdollar.site`). Deploy with `vercel deploy --prod` from `web/` (git deploys are off).
+- Production: https://sayso-ten.vercel.app. Deploy with `vercel deploy --prod` from `web/` (git deploys are off).
 
 ## Agent wallet (decision Nov 27)
 
