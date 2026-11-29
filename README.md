@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" alt="Sayso" width="180"></p>
+
 # Sayso
 
 **No card handed over. No PIN said out loud. No screen to read. Mum says the amount on a call, and the cash agent is paid exactly that. The agent cannot change it, and our own server can only pay agents her son approved, inside his limits, once per call.**
