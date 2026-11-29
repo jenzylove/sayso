@@ -8,7 +8,7 @@
 [![PAJ](https://img.shields.io/badge/PAJ-USDC%20to%20naira-111114)](https://paj.cash)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 
-**Try it:** https://sayso-ten.vercel.app (devnet, test money, no wallet) · **Real money:** https://sayso-mainnet.vercel.app · **Program:** `31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a` (devnet and mainnet)
+**Demo video (2:56):** https://youtu.be/ArVvzobvteY · **Try it:** https://sayso-ten.vercel.app (devnet, test money, no wallet) · **Real money:** https://sayso-mainnet.vercel.app · **Program:** `31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a` (devnet and mainnet)
 
 ![Sayso home page](docs/assets/hero.png)
 
