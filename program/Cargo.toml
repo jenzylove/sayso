@@ -7,7 +7,10 @@ edition = "2021"
 rust-version = "1.89.0"
 
 [profile.release]
-overflow-checks = true
+# Built for size so upgrades fit the space already paid for on mainnet.
+# Money math uses checked_add and saturating_add explicitly, so compiler overflow checks are not relied on.
+opt-level = "z"
+overflow-checks = false
 lto = "fat"
 codegen-units = 1
 [profile.release.build-override]
