@@ -91,6 +91,19 @@ function updateGuardIx(owner: Keypair, o: { server?: PublicKey; max?: bigint; pa
   });
 }
 function intentPda(callId: Buffer) { return pda([Buffer.from("intent"), msPda.toBuffer(), callId]); }
+const daily = () => pda([Buffer.from("daily"), msPda.toBuffer()]);
+let limitOverride: PublicKey | null = null; // a fake spending limit, for one test
+function closeIntentIx(signer: PublicKey, callId: Buffer) {
+  return new TransactionInstruction({
+    programId: PROGRAM_ID,
+    keys: [
+      { pubkey: signer, isSigner: true, isWritable: true },
+      { pubkey: guard, isSigner: false, isWritable: false },
+      { pubkey: intentPda(callId), isSigner: false, isWritable: true },
+    ],
+    data: disc("close_intent"),
+  });
+}
 function payIx(signer: PublicKey, callId: Buffer, amount: bigint, dest: PublicKey, naira = 20_000n, fee = 200n) {
   return new TransactionInstruction({
     programId: PROGRAM_ID,
@@ -100,7 +113,7 @@ function payIx(signer: PublicKey, callId: Buffer, amount: bigint, dest: PublicKe
       { pubkey: intentPda(callId), isSigner: false, isWritable: true },
       { pubkey: member, isSigner: false, isWritable: false },
       { pubkey: msPda, isSigner: false, isWritable: false },
-      { pubkey: spendingLimit, isSigner: false, isWritable: true },
+      { pubkey: limitOverride ?? spendingLimit, isSigner: false, isWritable: true },
       { pubkey: vault, isSigner: false, isWritable: true },
       { pubkey: dest, isSigner: false, isWritable: true },
       { pubkey: mint, isSigner: false, isWritable: false },
@@ -109,6 +122,7 @@ function payIx(signer: PublicKey, callId: Buffer, amount: bigint, dest: PublicKe
       { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
       { pubkey: SQUADS, isSigner: false, isWritable: false },
       { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: daily(), isSigner: false, isWritable: true },
     ],
     data: Buffer.concat([disc("pay"), callId, u64(amount), Buffer.from([6]), u64(naira), u64(fee)]),
   });
@@ -209,9 +223,21 @@ test("above the per call maximum is refused by sayso", async () => {
   refused(await send([payIx(server.publicKey, callId(4), MAX_PER_CALL + 1n, agentA.publicKey)], [server]), /AboveMaxPerCall/, "over max");
 });
 
-test("above the daily cap is refused by Squads", async () => {
+test("above the daily cap is refused by Squads, and Sayso counts the day too", async () => {
   // 20 already spent today; 15 more = 35 > 30
   refused(await send([payIx(server.publicKey, callId(5), 15_000_000n, agentA.publicKey)], [server]), /SpendingLimitExceeded/, "over cap");
+  const d = (await conn.getAccountInfo(daily()))!.data;
+  // disc 8 | guard 32 | day 8 | spent 8
+  assert.equal(d.readBigUInt64LE(48), 20_000_000n, "daily total counts the first payment");
+});
+
+test("a made up account cannot pose as the spending limit to raise the cap", async () => {
+  const fake = Keypair.generate();
+  ok(await send([SystemProgram.createAccount({ fromPubkey: attacker.publicKey, newAccountPubkey: fake.publicKey, lamports: await conn.getMinimumBalanceForRentExemption(200), space: 200, programId: SystemProgram.programId })], [attacker, fake]), "fake limit");
+  limitOverride = fake.publicKey;
+  try {
+    refused(await send([payIx(server.publicKey, callId(9), 1_000_000n, agentA.publicKey)], [server]), /NotSpendingLimit|AccountOwnedByWrongProgram|AccountDiscriminatorMismatch|AccountNotInitialized/, "fake limit");
+  } finally { limitOverride = null; }
 });
 
 test("a key that is not the guard's server cannot pay", async () => {
@@ -239,6 +265,41 @@ test("only the son can pause or swap the server; pause stops payments", async ()
   refused(await send([payIx(server.publicKey, callId(7), 1_000_000n, agentA.publicKey)], [server]), /Paused/, "pay while paused");
   ok(await send([updateGuardIx(son, { paused: false })], [son]), "son unpauses");
   ok(await send([payIx(server.publicKey, callId(8), 10_000_000n, agentA.publicKey)], [server]), "pay 10 up to cap");
+});
+
+test("receipts close only after the retention period, only by the server, rent back to the server", async () => {
+  // callId(8) was paid a moment ago; the test build keeps receipts 5 seconds
+  refused(await send([closeIntentIx(server.publicKey, callId(8))], [server]), /TooEarlyToClose/, "close too early");
+  await new Promise((r) => setTimeout(r, 6500));
+  refused(await send([closeIntentIx(attacker.publicKey, callId(8))], [attacker]), /NotGuardServer/, "attacker closes");
+  const rent = (await conn.getAccountInfo(intentPda(callId(8))))!.lamports;
+  const before = await conn.getBalance(server.publicKey);
+  ok(await send([closeIntentIx(server.publicKey, callId(8))], [server]), "server closes");
+  assert.equal(await conn.getAccountInfo(intentPda(callId(8))), null, "receipt closed");
+  const gained = (await conn.getBalance(server.publicKey)) - before;
+  assert.ok(gained > rent - 10_000 && gained <= rent, `server got the rent back (${gained} of ${rent})`);
+});
+
+test("approving a new agent replaces the Squads limit but not Sayso's daily total", async () => {
+  // the son approves agent B: add a new limit with A and B, remove the old one
+  const slKey = Keypair.generate().publicKey;
+  const newLimit = multisig.getSpendingLimitPda({ multisigPda: msPda, createKey: slKey })[0];
+  const idx = BigInt((await multisig.accounts.Multisig.fromAccountAddress(conn, msPda)).transactionIndex.toString()) + 1n;
+  ok(await send([
+    multisig.instructions.configTransactionCreate({
+      multisigPda: msPda, transactionIndex: idx, creator: son.publicKey,
+      actions: [
+        { __kind: "AddSpendingLimit", createKey: slKey, vaultIndex: 0, mint, amount: CAP, period: multisig.types.Period.Day, members: [member], destinations: [agentA.publicKey, agentB.publicKey] },
+        { __kind: "RemoveSpendingLimit", spendingLimit },
+      ],
+    }),
+    multisig.instructions.proposalCreate({ multisigPda: msPda, transactionIndex: idx, creator: son.publicKey }),
+    multisig.instructions.proposalApprove({ multisigPda: msPda, transactionIndex: idx, member: son.publicKey }),
+    multisig.instructions.configTransactionExecute({ multisigPda: msPda, transactionIndex: idx, member: son.publicKey, rentPayer: son.publicKey, spendingLimits: [newLimit, spendingLimit] }),
+  ], [son]), "son approves agent B");
+  spendingLimit = newLimit;
+  // Squads' new limit has a fresh 30 for today, but 30 was already paid today
+  refused(await send([payIx(server.publicKey, callId(10), 5_000_000n, agentB.publicKey)], [server]), /AboveDailyTotal/, "spend again after approval");
 });
 
 test("money adds up: vault lost exactly what agent A received, nobody else got anything", async () => {

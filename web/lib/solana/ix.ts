@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { SAYSO_PROGRAM_ID, SQUADS_PROGRAM_ID, USDC_DECIMALS } from "./constants";
-import { guardPda, intentPda, memberPda } from "./pdas";
+import { dailyPda, guardPda, intentPda, memberPda } from "./pdas";
 
 const disc = (name: string) => createHash("sha256").update(`global:${name}`).digest().subarray(0, 8);
 const u64 = (n: bigint) => {
@@ -44,6 +44,19 @@ export function updateGuardIx(p: { owner: PublicKey; multisig: PublicKey; server
   });
 }
 
+/** The server closes a paid call's receipt (after 30 days) and takes its rent back. */
+export function closeIntentIx(p: { server: PublicKey; multisig: PublicKey; intent: PublicKey }): TransactionInstruction {
+  return new TransactionInstruction({
+    programId: SAYSO_PROGRAM_ID,
+    keys: [
+      { pubkey: p.server, isSigner: true, isWritable: true },
+      { pubkey: guardPda(p.multisig), isSigner: false, isWritable: false },
+      { pubkey: p.intent, isSigner: false, isWritable: true },
+    ],
+    data: disc("close_intent"),
+  });
+}
+
 /**
  * Returns [idempotent create of the destination token account (server pays), sayso pay].
  * Put both in the same transaction.
@@ -79,6 +92,7 @@ export function payIx(p: {
       { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
       { pubkey: SQUADS_PROGRAM_ID, isSigner: false, isWritable: false },
       { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: dailyPda(multisig), isSigner: false, isWritable: true },
     ],
     data: Buffer.concat([disc("pay"), p.callId, u64(p.amount), Buffer.from([USDC_DECIMALS]), u64(p.nairaCash), u64(p.nairaFee)]),
   });

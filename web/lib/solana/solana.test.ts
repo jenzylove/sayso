@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Keypair } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { guardPda, intentPda, memberPda } from "./pdas";
+import { dailyPda, guardPda, intentPda, memberPda } from "./pdas";
 import { initGuardIx, payIx, updateGuardIx } from "./ix";
 import { classifyError } from "./pay";
 import { decodeGuard, decodeIntent } from "./read";
@@ -26,7 +26,9 @@ describe("instruction builders", () => {
     const ixs = payIx({ server, family: { multisig: ms, vault, spendingLimit: sl, mint }, callId, amount: 5n, nairaCash: 1n, nairaFee: 2n, destination: dest });
     expect(ixs).toHaveLength(2);
     const pay = ixs[1];
-    expect(pay.keys).toHaveLength(14);
+    expect(pay.keys).toHaveLength(15);
+    // Sayso's own daily total is the last account, writable
+    expect(pay.keys[14].pubkey.equals(dailyPda(ms)) && pay.keys[14].isWritable).toBe(true);
     expect(pay.keys[0].pubkey.equals(server) && pay.keys[0].isSigner).toBe(true);
     expect(pay.keys[2].pubkey.equals(intentPda(ms, callId))).toBe(true);
     expect(pay.keys[10].pubkey.equals(getAssociatedTokenAddressSync(mint, dest))).toBe(true);

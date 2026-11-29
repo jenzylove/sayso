@@ -9,6 +9,7 @@ export const SEEDS = {
   guard: Buffer.from("guard"),
   member: Buffer.from("member"),
   intent: Buffer.from("intent"),
+  daily: Buffer.from("daily"),
 } as const;
 
 export const USDC_DECIMALS = 6;

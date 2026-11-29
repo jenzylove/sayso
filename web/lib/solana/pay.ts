@@ -20,7 +20,8 @@ export type PayError = { code: PayErrorCode; message: string; logs: string[] };
 /** Maps program logs or an error message to a known refusal. */
 export function classifyError(text: string): PayErrorCode {
   if (/InvalidDestination/.test(text)) return "InvalidDestination";
-  if (/SpendingLimitExceeded/.test(text)) return "SpendingLimitExceeded";
+  // Squads over its limit, or Sayso's own daily total (survives the son approving a new agent)
+  if (/SpendingLimitExceeded|AboveDailyTotal/.test(text)) return "SpendingLimitExceeded";
   if (/AboveMaxPerCall/.test(text)) return "AboveMaxPerCall";
   if (/NotGuardServer/.test(text)) return "NotGuardServer";
   if (/\bPaused\b/.test(text)) return "Paused";

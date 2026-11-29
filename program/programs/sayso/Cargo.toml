@@ -18,9 +18,11 @@ idl-build = ["anchor-lang/idl-build"]
 anchor-debug = []
 custom-heap = []
 custom-panic = []
+# Tests only: receipts can be closed after 5 seconds instead of 30 days.
+short-retention = []
 
 [dependencies]
-anchor-lang = "1.2.0"
+anchor-lang = { version = "1.2.0", features = ["init-if-needed"] }
 
 [dev-dependencies]
 litesvm = "0.10.0"

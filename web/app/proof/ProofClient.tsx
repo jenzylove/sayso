@@ -86,9 +86,9 @@ export function ProofClient() {
       <section className="bg-paper-2">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <p className="eyebrow">Real naira</p>
-          <h2 className="mt-3 max-w-2xl font-display text-4xl leading-[1.05] sm:text-5xl">Cash outs at real POS agents</h2>
+          <h2 className="mt-3 max-w-2xl font-display text-4xl leading-[1.05] sm:text-5xl">Real naira at the bank</h2>
           <p className="mt-4 max-w-2xl text-lg text-ink-soft">
-            Mainnet only. Each row is a real payment from a mum&apos;s account, the naira credited to the agent&apos;s bank, and the seconds from PIN to his PAID screen. Misses are listed too.
+            Mainnet only. Each row is a real payment from a mum&apos;s account, the naira credited to the agent&apos;s bank, and the seconds from PIN to his PAID screen. So far these are our own runs, with a real OPay account standing in for the agent. Misses are listed too.
           </p>
           <div className="mt-10">
             {cashouts.state === "loading" ? (
@@ -131,7 +131,7 @@ export function ProofClient() {
         <p className="eyebrow">Check it yourself</p>
         <h2 className="mt-3 font-display text-4xl leading-[1.05] sm:text-5xl">The addresses</h2>
         <dl className="mt-10">
-          <Addr label="Sayso program, devnet" addr={PROGRAM_ID} note="The only thing allowed to spend from a mum's account, and only by her son's rules." />
+          <Addr label="Sayso program, same address on devnet and mainnet" addr={PROGRAM_ID} note="The only thing allowed to spend from a mum's account, and only by her son's rules." />
           <Addr label="Squads v4 program" addr={SQUADS_PROGRAM_ID} note="Holds each mum's smart account and enforces the daily cap and the approved list." />
           {family?.multisig && <Addr label="Your demo mum's smart account" addr={family.multisig} note="Made when you pressed step 1 on the demo page." />}
           {family?.vault && <Addr label="Her vault" addr={family.vault} />}

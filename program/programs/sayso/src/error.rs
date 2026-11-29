@@ -18,4 +18,12 @@ pub enum SaysoError {
     AboveMaxPerCall,
     #[msg("Wrong Squads program")]
     WrongSquadsProgram,
+    #[msg("Account is not this smart account's Squads spending limit")]
+    NotSpendingLimit,
+    #[msg("Today's total would go above the son's daily cap")]
+    AboveDailyTotal,
+    #[msg("This receipt belongs to another guard")]
+    WrongGuard,
+    #[msg("This receipt is still inside its retention period")]
+    TooEarlyToClose,
 }

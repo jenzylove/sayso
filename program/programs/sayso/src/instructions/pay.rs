@@ -59,6 +59,15 @@ pub struct Pay<'info> {
     #[account(address = SQUADS_PROGRAM_ID @ SaysoError::WrongSquadsProgram)]
     pub squads_program: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
+    /// Sayso's own count of today's spend. Created on the first payment.
+    #[account(
+        init_if_needed,
+        payer = server,
+        space = 8 + Daily::INIT_SPACE,
+        seeds = [DAILY_SEED, guard.multisig.as_ref()],
+        bump
+    )]
+    pub daily: Account<'info, Daily>,
 }
 
 pub fn handle(ctx: Context<Pay>, args: PayArgs) -> Result<()> {
@@ -69,6 +78,10 @@ pub fn handle(ctx: Context<Pay>, args: PayArgs) -> Result<()> {
 
     let multisig = guard.multisig;
     let member_bump = guard.member_bump;
+    let guard_key = guard.key();
+
+    let clock = Clock::get()?;
+
     let a = &ctx.accounts;
     let memo = format!("sayso:{}:NGN{}+{}", a.intent.key(), args.naira_cash, args.naira_fee);
     let ix = squads::spending_limit_use_ix(
@@ -106,11 +119,30 @@ pub fn handle(ctx: Context<Pay>, args: PayArgs) -> Result<()> {
         &[&[MEMBER_SEED, multisig.as_ref(), &[member_bump]]],
     )?;
 
-    let clock = Clock::get()?;
+    // Today's total, counted by Sayso against the son's cap. Approving a new
+    // agent replaces the Squads limit (and its counter) but not this one.
+    // Checked after the Squads call so Squads' own reasons (wrong agent, over
+    // its limit) come first; any failure here still undoes the whole payment.
+    let cap = squads::spending_limit_cap(&ctx.accounts.spending_limit, &multisig)?;
+    let today = clock.unix_timestamp.div_euclid(86_400);
+    let daily_bump = ctx.bumps.daily;
+    let d = &mut ctx.accounts.daily;
+    if d.guard == Pubkey::default() {
+        d.guard = guard_key;
+        d.bump = daily_bump;
+    }
+    require_keys_eq!(d.guard, guard_key, SaysoError::WrongGuard);
+    if d.day != today {
+        d.day = today;
+        d.spent = 0;
+    }
+    let spent = d.spent.checked_add(args.amount).ok_or(SaysoError::AboveDailyTotal)?;
+    require!(spent <= cap, SaysoError::AboveDailyTotal);
+    d.spent = spent;
+
     let intent_key = ctx.accounts.intent.key();
     let destination = ctx.accounts.destination.key();
     let mint = ctx.accounts.mint.key();
-    let guard_key = ctx.accounts.guard.key();
     let i = &mut ctx.accounts.intent;
     i.guard = guard_key;
     i.call_id = args.call_id;

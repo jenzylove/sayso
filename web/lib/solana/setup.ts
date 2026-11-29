@@ -77,7 +77,8 @@ export async function createFamilyAccount(p: {
 
 /**
  * SPEC step 5: remove the old spending limit and add a new one with the full agent list,
- * in one config transaction. The spend counter for the day restarts with the new limit.
+ * in one config transaction. Squads restarts its own counter with the new limit, but the
+ * Sayso program keeps its own total for the day against the same cap, so the cap still holds.
  */
 export async function approveAgents(p: {
   conn: Connection; son: Keypair; multisig: PublicKey; oldSpendingLimit: PublicKey; mint: PublicKey; dailyCap: bigint; agents: PublicKey[];

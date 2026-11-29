@@ -6,6 +6,8 @@
 //! the cap and the list. This program adds what Squads cannot:
 //!   * only the son's chosen server key can ask for a payment,
 //!   * every phone call pays at most once (one intent account per call id),
+//!   * its own count of today's spend against the son's cap, which survives
+//!     the son replacing the Squads limit to approve a new agent,
 //!   * every payment has a per call maximum and carries the naira amount,
 //!   * the son can pause payments or swap the server key at any time.
 //!
@@ -46,5 +48,11 @@ pub mod sayso {
     /// The server pays one POS agent for one phone call.
     pub fn pay(ctx: Context<Pay>, args: PayArgs) -> Result<()> {
         instructions::pay::handle(ctx, args)
+    }
+
+    /// The server closes a paid call's receipt after the retention period and
+    /// takes its rent back.
+    pub fn close_intent(ctx: Context<CloseIntent>) -> Result<()> {
+        instructions::close_intent::handle(ctx)
     }
 }

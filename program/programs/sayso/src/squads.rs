@@ -11,6 +11,8 @@ pub const SQUADS_PROGRAM_ID: Pubkey = pubkey!("SQDS4ep65T869zMMBKyuUq6aD6EgTu8ps
 const PERMISSION_VOTE: u8 = 1 << 1;
 /// sha256("account:Multisig")[..8]
 const MULTISIG_DISC: [u8; 8] = [224, 116, 121, 186, 68, 161, 79, 236];
+/// sha256("account:SpendingLimit")[..8]
+const SPENDING_LIMIT_DISC: [u8; 8] = [10, 201, 27, 160, 218, 195, 222, 152];
 const SPENDING_LIMIT_USE_DISC: [u8; 8] = [16, 57, 130, 127, 193, 20, 155, 134];
 
 /// Returns true when `who` is a member of the Squads multisig with Vote rights.
@@ -80,4 +82,15 @@ pub fn spending_limit_use_ix(a: &SpendingLimitUseAccounts, amount: u64, decimals
         ],
         data,
     }
+}
+
+/// The daily cap (token base units) of a Squads spending limit that belongs to
+/// `multisig`. Layout: disc(8) multisig(32) create_key(32) vault_index(u8)
+/// mint(32) amount(u64) ...
+pub fn spending_limit_cap(limit: &AccountInfo, multisig: &Pubkey) -> Result<u64> {
+    require_keys_eq!(*limit.owner, SQUADS_PROGRAM_ID, SaysoError::NotSpendingLimit);
+    let data = limit.try_borrow_data()?;
+    require!(data.len() >= 113 && data[..8] == SPENDING_LIMIT_DISC, SaysoError::NotSpendingLimit);
+    require!(&data[8..40] == multisig.as_ref(), SaysoError::NotSpendingLimit);
+    Ok(u64::from_le_bytes(data[105..113].try_into().unwrap()))
 }

@@ -29,7 +29,7 @@ export function SiteFooter() {
             <li><Link className="hover:underline" href="/proof">Refusals and cash outs</Link></li>
             <li>
               <a className="hover:underline" href={explorerAddress(PROGRAM_ID)} target="_blank" rel="noreferrer">
-                Sayso program on Solana devnet
+                Sayso program on Solana
               </a>
             </li>
             <li><a className="hover:underline" href={GITHUB_URL} target="_blank" rel="noreferrer">Source on GitHub</a></li>
