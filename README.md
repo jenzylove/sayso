@@ -4,6 +4,11 @@
 
 **No card handed over. No PIN said out loud. No screen to read. Mum says the amount on a call, and the cash agent is paid exactly that. The agent cannot change it, and our own server can only pay agents her son approved, inside his limits, once per call.**
 
+<p align="center"><b>🏆 Winner, Dev3pack Global Hackathon 2026 (Solana): 1st place ElevenLabs track · 8th overall · Best in Nigeria</b></p>
+
+[![1st ElevenLabs track](https://img.shields.io/badge/🏆%201st-ElevenLabs%20track-F5B301)](https://hack.dev3pack.xyz)
+[![8th overall](https://img.shields.io/badge/🏆%208th-overall-F5B301)](https://hack.dev3pack.xyz)
+[![Best in Nigeria](https://img.shields.io/badge/🏆%20Best-Nigeria%20track-F5B301)](https://hack.dev3pack.xyz)
 [![Solana mainnet](https://img.shields.io/badge/Solana-mainnet%20%2B%20devnet-14F195?logo=solana&logoColor=white)](https://explorer.solana.com/address/31xNBgzUhVJJsYCBTER1zXz1QvwKJNqui3PTeCnsSk5a)
 [![Squads v4](https://img.shields.io/badge/Squads-v4%20spending%20limits-111114)](https://squads.so)
 [![ElevenLabs](https://img.shields.io/badge/ElevenLabs-voice%20agent-111114)](https://elevenlabs.io)
