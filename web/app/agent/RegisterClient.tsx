@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
 import { QRCodeSVG } from "qrcode.react";
-import { getBanks, registerAgent, resolveAccount, type ApiError, type Bank } from "@/lib/api-client";
+import { getBanks, registerAgent, resolveAccount, verifyAgentBank, type ApiError, type Bank } from "@/lib/api-client";
 import { AGENT_CODE_KEY, AGENT_KEY, readLocal, shortAddr, writeLocal } from "@/lib/site";
 import { ErrorLine, Spinner } from "@/components/Notice";
 
@@ -33,7 +33,8 @@ export function RegisterClient() {
   const [checking, setChecking] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [regError, setRegError] = useState<ApiError | null>(null);
-  const [done, setDone] = useState<{ code: string; accountName: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; accountName: string; bankCheck?: string } | null>(null);
+  const [checked, setChecked] = useState(false);
   const [existing, setExisting] = useState<string | null>(null);
   const [pubkey, setPubkey] = useState<string | null>(null);
 
@@ -78,6 +79,7 @@ export function RegisterClient() {
     setDone(r.data);
   }
 
+  if (done && done.bankCheck === "sent" && !checked) return <BankCheck code={done.code} bankName={bankName} onVerified={() => setChecked(true)} />;
   if (done) return <Registered code={done.code} accountName={done.accountName} bankName={bankName} pubkey={pubkey} />;
 
   return (
@@ -261,5 +263,38 @@ export function ExportKey() {
     >
       Export my wallet key
     </button>
+  );
+}
+
+/** Penny check: Sayso sent a small random amount to his account; he types it back to prove the account is his. */
+function BankCheck({ code, bankName, onVerified }: { code: string; bankName?: string; onVerified: () => void }) {
+  const [amount, setAmount] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    const r = await verifyAgentBank(code, Number(amount));
+    setBusy(false);
+    if (r.ok && r.data.verified) onVerified();
+    else if (!r.ok) setError(r.error);
+  }
+  return (
+    <div className="max-w-xl">
+      <h2 className="font-display text-3xl">One last step: check your bank</h2>
+      <p className="mt-3 text-lg text-ink-soft">
+        Sayso just sent a small amount, between ₦101 and ₦199, to your {bankName ?? "bank"} account. It usually lands within a few minutes.
+        Type the exact amount you received. This proves the account is yours, so nobody can pose as you.
+      </p>
+      <form className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <label className="block flex-1">
+          <span className="eyebrow">Amount received, in naira</span>
+          <input className="field mono-num mt-1" inputMode="numeric" placeholder="For example 147" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 3))} />
+        </label>
+        <button type="submit" className="btn btn-palm" disabled={busy || amount.length < 3}>{busy ? "Checking…" : "Confirm"}</button>
+      </form>
+      {error && <p className="mt-4 text-palm">{error.message}</p>}
+      <p className="mt-6 text-sm text-ink-faint">Your code {code} becomes active as soon as this matches. You have three tries.</p>
+    </div>
   );
 }

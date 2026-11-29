@@ -418,10 +418,14 @@ export function resolveAccount(bankId: string, accountNumber: string): Promise<R
   );
 }
 
-export function registerAgent(input: { bankId: string; accountNumber: string; payoutAddress: string; displayName: string }): Promise<Result<{ code: string; accountName: string }>> {
+export function registerAgent(input: { bankId: string; accountNumber: string; payoutAddress: string; displayName: string }): Promise<Result<{ code: string; accountName: string; bankCheck?: string }>> {
   return post("/api/agent/register", input).then((r) =>
-    map(r, (d) => ({ code: reqStr(d, "code", "agentCode"), accountName: reqStr(d, "accountName", "account_name") })),
+    map(r, (d) => ({ code: reqStr(d, "code", "agentCode"), accountName: reqStr(d, "accountName", "account_name"), bankCheck: str(d, "bankCheck") })),
   );
+}
+
+export function verifyAgentBank(code: string, amount: number): Promise<Result<{ verified: boolean }>> {
+  return post("/api/agent/verify", { code, amount }).then((r) => map(r, (d) => ({ verified: bool(d, "verified") ?? false })));
 }
 
 export interface AgentProfile {

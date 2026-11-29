@@ -6,7 +6,9 @@ import { upsertAgent, getAgentByCode } from "@/lib/db/repo";
 import { db } from "@/lib/db/client";
 import { getNetwork } from "@/lib/solana/constants";
 import { limit } from "@/lib/server/limit";
+import { startBankCheck } from "@/lib/server/bankcheck";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 type Body = { bankId: string; accountNumber: string; payoutAddress: string; displayName: string; feeNaira?: number; confirmOnly?: boolean };
 
@@ -34,5 +36,13 @@ export const POST = handler<Body>(async (b, req) => {
   await upsertAgent({ code, displayName: name, bankName: bank.name, accountName: resolved.accountName, accountLast4: acct.slice(-4), payoutAddress: b.payoutAddress, feeNaira: BigInt(fee), network: net });
   const { error } = await db().from("agents").update({ bank_id: bank.id, account_number: acct }).eq("code", code);
   if (error) throw new Error(`saving bank details: ${error.message}`);
-  return { code, accountName: resolved.accountName, bankName: bank.name, feeNaira: String(fee) };
+  if (net === "devnet") {
+    // Test network: no naira can move, so there is no bank check; the page says so.
+    await db().from("agents").update({ verified_at: new Date().toISOString(), active: true }).eq("code", code);
+    return { code, accountName: resolved.accountName, bankName: bank.name, feeNaira: String(fee), bankCheck: "skipped_devnet" };
+  }
+  await limit(req, "penny", 3, 25, 24 * 60);
+  await db().from("agents").update({ active: false }).eq("code", code);
+  await startBankCheck(code, bank.id, acct);
+  return { code, accountName: resolved.accountName, bankName: bank.name, feeNaira: String(fee), bankCheck: "sent" };
 });

@@ -52,7 +52,7 @@ export async function quoteTool(callId: string, agentCode: string, cashNaira: nu
   const { call, family } = await loadCall(callId);
   if (family.locked) throw new ToolError("locked", "Payments are locked after three wrong PINs. Her son must unlock them.");
   const agent = await getAgentByCode(cleanCode(agentCode), family.network);
-  if (!agent) throw new ToolError("unknown_agent", "No agent with that code.");
+  if (!agent || !agent.active) throw new ToolError("unknown_agent", "No active agent with that code. New agents must finish their bank check first.");
   const st = await approvalStatus(family.id, agent.id);
   if (st !== "approved") {
     if (st === "none") await requestAgent(family.id, agent.id);

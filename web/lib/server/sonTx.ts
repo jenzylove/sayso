@@ -65,7 +65,7 @@ async function plan(familyId: string, action: { kind: "approve"; agentCode: stri
     return { tx, meta: { paused: String(action.paused) } };
   }
   const agent = await getAgentByCode(action.agentCode.toUpperCase(), f.network);
-  if (!agent) throw new ToolError("unknown_agent", "No agent with that code.");
+  if (!agent || !agent.active) throw new ToolError("unknown_agent", "No active agent with that code. New agents must finish their bank check first.");
   if (!f.spending_limit) throw new ToolError("no_limit", "No spending limit on chain.");
   const current = await approvedAgentAddresses(f.id);
   if (current.includes(agent.payout_address)) throw new ToolError("already_approved", "This agent is already approved.");
