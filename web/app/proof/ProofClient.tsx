@@ -106,7 +106,7 @@ export function ProofClient() {
                 {cashouts.data.map((c, i) => (
                   <li key={c.txSig ?? i} className="grid gap-2 border-b border-rule py-5 sm:grid-cols-[1fr_1fr_auto] sm:gap-6">
                     <div>
-                      <p className="mono-num text-2xl font-bold">{formatNaira(c.nairaCash)}</p>
+                      <p className="mono-num text-2xl font-bold">{c.nairaCash !== undefined ? formatNaira(c.nairaCash) : c.usdc !== undefined ? `${(Number(c.usdc) / 1e6).toFixed(2)} USDC to naira` : "Cash out"}</p>
                       <p className="text-sm text-ink-soft">
                         {c.agentName ?? c.agentCode ?? "Agent"}
                         {c.agentCity ? `, ${c.agentCity}` : ""}

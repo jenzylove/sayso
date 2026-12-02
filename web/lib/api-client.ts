@@ -556,7 +556,8 @@ export function getDrills(): Promise<Result<Drill[]>> {
   );
 }
 
-export interface Cashout extends PayoutView {
+export interface Cashout extends Omit<PayoutView, "nairaCash"> {
+  nairaCash?: bigint;
   agentCity?: string;
   secondsToAlert?: number;
 }
@@ -564,11 +565,15 @@ export interface Cashout extends PayoutView {
 export function getCashouts(): Promise<Result<Cashout[]>> {
   return get("/api/proof/cashouts").then((r) =>
     map(r, (d) =>
-      arr(d, "cashouts", "items").map((x) => ({
-        ...readPayout(x, "mainnet"),
+      arr(d, "cashouts", "items").map((x) => {
+        const n = str(x, "nairaCash", "naira_cash");
+        return {
+        ...readPayout({ ...(x as object), nairaCash: n ?? "0" }, "mainnet"),
+        nairaCash: n !== undefined && /^[0-9]+$/.test(n) ? BigInt(n) : undefined,
         agentCity: str(x, "agentCity", "city"),
         secondsToAlert: num(x, "secondsToAlert", "seconds_to_alert"),
-      })),
+      };
+      }),
     ),
   );
 }
